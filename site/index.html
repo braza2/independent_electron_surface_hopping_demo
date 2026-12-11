@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An interactive tutorial on independent-electron surface hopping. Replay NO scattering from gold, work through the equations, and compare with experiment.">
+  <meta name="description" content="An interactive tutorial on vibrational energy transfer in NO scattering from Au(111), from state-resolved molecular beam experiments to independent-electron surface hopping.">
   <meta name="theme-color" content="#131e2f">
   <title>NO on Au(111) · Surface Dynamics</title>
   <link rel="icon" href="data:,">
@@ -29,13 +29,29 @@
 
   <main class="shell" id="top">
     <section class="intro" aria-labelledby="page-title">
-      <div>
-        <p class="eyebrow">Molecule–surface scattering</p>
-        <h1 id="page-title">NO scattering on Au(111)</h1>
-        <p class="intro-copy">A vibrating NO molecule hits gold and leaves with less energy in its bond. Where did that energy go? Follow one collision, work through the equations at a recorded hop, and compare the model with a molecular beam experiment.</p>
-        <p class="intro-context">Some of the energy can go into rotation, translation, or motion of the gold atoms. The metal also has closely spaced electronic states. An electron promoted above the Fermi level leaves a hole below it, giving the collision another way to redistribute energy. Independent-electron surface hopping (IESH) follows classical nuclear motion alongside the evolving quantum electronic state. <a href="https://doi.org/10.1063/1.3125436">Shenvi, Roy &amp; Tully (2009)</a></p>
+      <div class="intro-header">
+        <div>
+          <p class="eyebrow">Molecule–surface scattering</p>
+          <h1 id="page-title">NO scattering on Au(111)</h1>
+          <p class="intro-copy">When vibrationally excited nitric oxide scatters from gold, some of the energy in the N–O stretch can end up in the metal’s electrons. How much does that pathway change the probability that the molecule leaves in a lower vibrational state? This question makes NO on Au(111) a benchmark for nonadiabatic dynamics at metal surfaces.</p>
+        </div>
+        <a class="replay-link" href="#collision">Go to the replay</a>
       </div>
-      <a class="method-link" href="#model">About IESH</a>
+      <div class="intro-sections">
+        <section aria-labelledby="intro-motivation">
+          <h2 id="intro-motivation">Why electronic excitation matters</h2>
+          <p>On a single Born–Oppenheimer surface, the N–O stretch can exchange energy with molecular translation, rotation, and lattice motion. Gold also has occupied and empty states arbitrarily close in energy near the Fermi level. As NO approaches the surface, its electron-accepting orbital mixes with those states. Motion along the bond and toward the surface changes that mixing and can excite electron–hole pairs in the metal. <a href="https://doi.org/10.1126/science.1179240">Shenvi et al. (2009), scattering mechanism</a></p>
+        </section>
+        <section aria-labelledby="intro-experiment">
+          <h2 id="intro-experiment">What the beam experiment measures</h2>
+          <p>An infrared overtone pulse prepares NO in <i>v</i>&nbsp;=&nbsp;3 before impact. After scattering, resonance-enhanced multiphoton ionization resolves the outgoing molecules in <i>v</i>&nbsp;=&nbsp;3, 2, and 1. Scanning the mean incident translational energy from 0.12 to 1.07 eV gives the branching ratios for vibrationally elastic scattering and for loss of one or two quanta. These are the measured points in the benchmark plot. <a href="https://doi.org/10.1063/1.4861660">Golibrzuch et al. (2014)</a></p>
+        </section>
+        <section aria-labelledby="intro-simulation">
+          <h2 id="intro-simulation">How the simulation follows a collision</h2>
+          <p>A Newns–Anderson Hamiltonian couples the NO affinity orbital to a discretized Au band. The difference between the neutral and anion potentials sets the bare NO level. Independent-electron surface hopping (IESH) propagates the electronic wavefunctions while the nuclei move classically on the active surface. An accepted hop replaces one occupied orbital in the active configuration and rescales the nuclear momenta to conserve energy. <a href="https://doi.org/10.1063/1.3125436">Shenvi et al. (2009), IESH method</a></p>
+        </section>
+      </div>
+      <p class="intro-benchmark">The replay uses the 2009 analytic potential. The benchmark compares the beam measurements with IESH predictions on the original potential and a newer one fitted to PW91 density-functional calculations. <a href="https://doi.org/10.1038/s41467-025-65513-5">Meng &amp; Jiang (2025)</a></p>
     </section>
 
     <section id="collision" class="section" aria-labelledby="collision-heading">
