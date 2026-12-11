@@ -1,0 +1,737 @@
+{
+  "source": {
+    "citation": "Meng, G. & Jiang, B. Nature Communications 16, 10520 (2025)",
+    "doi": "https://doi.org/10.1038/s41467-025-65513-5",
+    "upstreamDoi": "https://doi.org/10.1063/1.4861660",
+    "workbook": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-025-65513-5/MediaObjects/41467_2025_65513_MOESM3_ESM.xlsx",
+    "figure": "Figure 3b–d",
+    "supplementaryFigure": "Supplementary Figure 8b–d",
+    "scope": "NO starts in v = 3. Energies are in eV and branching ratios are fractions. Figure 3 theory includes only single-bounce trajectories. Supplementary Figure 8 theory includes all trajectories. Both compare to the same experiment reported by Golibrzuch et al. (2014).",
+    "uncertainty": "Published error-bar sizes are retained when tabulated. The experimental bars reflect laser pulse-energy fluctuations. The RST bars are two standard deviations. A missing bar is unreported."
+  },
+  "series": [
+    {
+      "id": "experiment",
+      "label": "Experiment",
+      "channels": {
+        "3": [
+          {
+            "energy": 0.11794,
+            "probability": 0.77083,
+            "error": 0.05729
+          },
+          {
+            "energy": 0.26536,
+            "probability": 0.69271,
+            "error": 0.04167
+          },
+          {
+            "energy": 0.38624,
+            "probability": 0.69792,
+            "error": 0.17708
+          },
+          {
+            "energy": 0.52187,
+            "probability": 0.54688,
+            "error": 0.0625
+          },
+          {
+            "energy": 0.65455,
+            "probability": 0.43229,
+            "error": 0.0625
+          },
+          {
+            "energy": 0.81966,
+            "probability": 0.42188,
+            "error": 0.07292
+          },
+          {
+            "energy": 0.94939,
+            "probability": 0.32813,
+            "error": 0.02604
+          },
+          {
+            "energy": 1.06732,
+            "probability": 0.35938,
+            "error": 0.09375
+          }
+        ],
+        "2": [
+          {
+            "energy": 0.11794,
+            "probability": 0.14063
+          },
+          {
+            "energy": 0.26536,
+            "probability": 0.24479
+          },
+          {
+            "energy": 0.38624,
+            "probability": 0.24479,
+            "error": 0.0625
+          },
+          {
+            "energy": 0.52187,
+            "probability": 0.34896,
+            "error": 0.04688
+          },
+          {
+            "energy": 0.65455,
+            "probability": 0.38542,
+            "error": 0.0625
+          },
+          {
+            "energy": 0.81966,
+            "probability": 0.42708,
+            "error": 0.08333
+          },
+          {
+            "energy": 0.94939,
+            "probability": 0.47396,
+            "error": 0.04688
+          },
+          {
+            "energy": 1.06732,
+            "probability": 0.42708,
+            "error": 0.10938
+          }
+        ],
+        "1": [
+          {
+            "energy": 0.11794,
+            "probability": 0.08854
+          },
+          {
+            "energy": 0.26536,
+            "probability": 0.06771
+          },
+          {
+            "energy": 0.38624,
+            "probability": 0.05729
+          },
+          {
+            "energy": 0.52187,
+            "probability": 0.11458
+          },
+          {
+            "energy": 0.65455,
+            "probability": 0.18229
+          },
+          {
+            "energy": 0.81966,
+            "probability": 0.15625,
+            "error": 0.03646
+          },
+          {
+            "energy": 0.94939,
+            "probability": 0.20833,
+            "error": 0.02604
+          },
+          {
+            "energy": 1.06732,
+            "probability": 0.21875,
+            "error": 0.02604
+          }
+        ]
+      }
+    },
+    {
+      "id": "pw91",
+      "label": "IESH · PW91",
+      "channels": {
+        "3": [
+          {
+            "energy": 0.1,
+            "probability": 0.73355
+          },
+          {
+            "energy": 0.27,
+            "probability": 0.64028
+          },
+          {
+            "energy": 0.39,
+            "probability": 0.57692
+          },
+          {
+            "energy": 0.52,
+            "probability": 0.5476
+          },
+          {
+            "energy": 0.65,
+            "probability": 0.49961
+          },
+          {
+            "energy": 0.82,
+            "probability": 0.44245
+          },
+          {
+            "energy": 0.96,
+            "probability": 0.42397
+          },
+          {
+            "energy": 1.08,
+            "probability": 0.4045
+          }
+        ],
+        "2": [
+          {
+            "energy": 0.1,
+            "probability": 0.14145
+          },
+          {
+            "energy": 0.27,
+            "probability": 0.21687
+          },
+          {
+            "energy": 0.39,
+            "probability": 0.2761
+          },
+          {
+            "energy": 0.52,
+            "probability": 0.31092
+          },
+          {
+            "energy": 0.65,
+            "probability": 0.35444
+          },
+          {
+            "energy": 0.82,
+            "probability": 0.38633
+          },
+          {
+            "energy": 0.96,
+            "probability": 0.40548
+          },
+          {
+            "energy": 1.08,
+            "probability": 0.38568
+          }
+        ],
+        "1": [
+          {
+            "energy": 0.1,
+            "probability": 0.125
+          },
+          {
+            "energy": 0.27,
+            "probability": 0.14286
+          },
+          {
+            "energy": 0.39,
+            "probability": 0.14698
+          },
+          {
+            "energy": 0.52,
+            "probability": 0.14149
+          },
+          {
+            "energy": 0.65,
+            "probability": 0.14595
+          },
+          {
+            "energy": 0.82,
+            "probability": 0.17122
+          },
+          {
+            "energy": 0.96,
+            "probability": 0.17055
+          },
+          {
+            "energy": 1.08,
+            "probability": 0.20983
+          }
+        ]
+      }
+    },
+    {
+      "id": "rst",
+      "label": "IESH · original RST",
+      "channels": {
+        "3": [
+          {
+            "energy": 0.10047,
+            "probability": 0.84918,
+            "error": 0.10492
+          },
+          {
+            "energy": 0.19907,
+            "probability": 0.6623,
+            "error": 0.10164
+          },
+          {
+            "energy": 0.29954,
+            "probability": 0.7082,
+            "error": 0.07213
+          },
+          {
+            "energy": 0.4,
+            "probability": 0.72787,
+            "error": 0.05246
+          },
+          {
+            "energy": 0.50047,
+            "probability": 0.71475,
+            "error": 0.0459
+          },
+          {
+            "energy": 0.59907,
+            "probability": 0.67869,
+            "error": 0.04262
+          },
+          {
+            "energy": 0.7014,
+            "probability": 0.70164,
+            "error": 0.03607
+          },
+          {
+            "energy": 0.8,
+            "probability": 0.6623,
+            "error": 0.03607
+          },
+          {
+            "energy": 0.90047,
+            "probability": 0.63607,
+            "error": 0.03607
+          },
+          {
+            "energy": 1.00093,
+            "probability": 0.67541,
+            "error": 0.03279
+          },
+          {
+            "energy": 1.1014,
+            "probability": 0.67213,
+            "error": 0.03607
+          },
+          {
+            "energy": 1.20186,
+            "probability": 0.66557,
+            "error": 0.03279
+          }
+        ],
+        "2": [
+          {
+            "energy": 0.10047,
+            "probability": 0.11148,
+            "error": 0.10443
+          },
+          {
+            "energy": 0.20093,
+            "probability": 0.27869,
+            "error": 0.08197
+          },
+          {
+            "energy": 0.3014,
+            "probability": 0.25902,
+            "error": 0.07541
+          },
+          {
+            "energy": 0.4,
+            "probability": 0.23279,
+            "error": 0.0459
+          },
+          {
+            "energy": 0.50047,
+            "probability": 0.22623,
+            "error": 0.02951
+          },
+          {
+            "energy": 0.60093,
+            "probability": 0.25574,
+            "error": 0.03279
+          },
+          {
+            "energy": 0.7014,
+            "probability": 0.25246,
+            "error": 0.02951
+          },
+          {
+            "energy": 0.80186,
+            "probability": 0.27213,
+            "error": 0.02951
+          },
+          {
+            "energy": 0.90047,
+            "probability": 0.30164,
+            "error": 0.03607
+          },
+          {
+            "energy": 1.00093,
+            "probability": 0.27869,
+            "error": 0.03606
+          },
+          {
+            "energy": 1.1014,
+            "probability": 0.27213,
+            "error": 0.02951
+          },
+          {
+            "energy": 1.20186,
+            "probability": 0.26557,
+            "error": 0.03607
+          }
+        ],
+        "1": [
+          {
+            "energy": 0.09843,
+            "probability": 0.0459,
+            "error": 0.02295
+          },
+          {
+            "energy": 0.197,
+            "probability": 0.06557,
+            "error": 0.02951
+          },
+          {
+            "energy": 0.29752,
+            "probability": 0.03607,
+            "error": 0.02951
+          },
+          {
+            "energy": 0.39796,
+            "probability": 0.0459,
+            "error": 0.02623
+          },
+          {
+            "energy": 0.4984,
+            "probability": 0.0623,
+            "error": 0.01311
+          },
+          {
+            "energy": 0.59699,
+            "probability": 0.06885,
+            "error": 0.01311
+          },
+          {
+            "energy": 0.69934,
+            "probability": 0.05574,
+            "error": 0.01639
+          },
+          {
+            "energy": 0.79791,
+            "probability": 0.07213,
+            "error": 0.01311
+          },
+          {
+            "energy": 0.89839,
+            "probability": 0.06885,
+            "error": 0.01311
+          },
+          {
+            "energy": 0.99888,
+            "probability": 0.05246,
+            "error": 0.01639
+          },
+          {
+            "energy": 1.09933,
+            "probability": 0.0623,
+            "error": 0.01311
+          },
+          {
+            "energy": 1.19791,
+            "probability": 0.07213,
+            "error": 0.00984
+          }
+        ]
+      }
+    }
+  ],
+  "allTrajectoriesSeries": [
+    {
+      "id": "pw91",
+      "label": "IESH · PW91",
+      "channels": {
+        "3": [
+          {
+            "energy": 0.1,
+            "probability": 0.61473
+          },
+          {
+            "energy": 0.27,
+            "probability": 0.58511
+          },
+          {
+            "energy": 0.39,
+            "probability": 0.52563
+          },
+          {
+            "energy": 0.52,
+            "probability": 0.54137
+          },
+          {
+            "energy": 0.65,
+            "probability": 0.49452
+          },
+          {
+            "energy": 0.82,
+            "probability": 0.43587
+          },
+          {
+            "energy": 0.96,
+            "probability": 0.42102
+          },
+          {
+            "energy": 1.08,
+            "probability": 0.40645
+          }
+        ],
+        "2": [
+          {
+            "energy": 0.1,
+            "probability": 0.18322
+          },
+          {
+            "energy": 0.27,
+            "probability": 0.22931
+          },
+          {
+            "energy": 0.39,
+            "probability": 0.28442
+          },
+          {
+            "energy": 0.52,
+            "probability": 0.30314
+          },
+          {
+            "energy": 0.65,
+            "probability": 0.34301
+          },
+          {
+            "energy": 0.82,
+            "probability": 0.38232
+          },
+          {
+            "energy": 0.96,
+            "probability": 0.40219
+          },
+          {
+            "energy": 1.08,
+            "probability": 0.37949
+          }
+        ],
+        "1": [
+          {
+            "energy": 0.1,
+            "probability": 0.20206
+          },
+          {
+            "energy": 0.27,
+            "probability": 0.18558
+          },
+          {
+            "energy": 0.39,
+            "probability": 0.18995
+          },
+          {
+            "energy": 0.52,
+            "probability": 0.15549
+          },
+          {
+            "energy": 0.65,
+            "probability": 0.16248
+          },
+          {
+            "energy": 0.82,
+            "probability": 0.18182
+          },
+          {
+            "energy": 0.96,
+            "probability": 0.17679
+          },
+          {
+            "energy": 1.08,
+            "probability": 0.21405
+          }
+        ]
+      }
+    },
+    {
+      "id": "rst",
+      "label": "IESH · original RST",
+      "channels": {
+        "3": [
+          {
+            "energy": 0.10025,
+            "probability": 0.3125,
+            "error": 0.04688
+          },
+          {
+            "energy": 0.20049,
+            "probability": 0.35938,
+            "error": 0.03646
+          },
+          {
+            "energy": 0.30074,
+            "probability": 0.42188,
+            "error": 0.03646
+          },
+          {
+            "energy": 0.40098,
+            "probability": 0.49479,
+            "error": 0.03646
+          },
+          {
+            "energy": 0.50123,
+            "probability": 0.53646,
+            "error": 0.03646
+          },
+          {
+            "energy": 0.60147,
+            "probability": 0.55729,
+            "error": 0.03125
+          },
+          {
+            "energy": 0.70172,
+            "probability": 0.60417,
+            "error": 0.03125
+          },
+          {
+            "energy": 0.80197,
+            "probability": 0.60417,
+            "error": 0.03646
+          },
+          {
+            "energy": 0.90221,
+            "probability": 0.58854,
+            "error": 0.02604
+          },
+          {
+            "energy": 0.99951,
+            "probability": 0.64583,
+            "error": 0.03125
+          },
+          {
+            "energy": 1.09975,
+            "probability": 0.64063,
+            "error": 0.02604
+          },
+          {
+            "energy": 1.20295,
+            "probability": 0.64063,
+            "error": 0.03125
+          }
+        ],
+        "2": [
+          {
+            "energy": 0.10025,
+            "probability": 0.25521,
+            "error": 0.04167
+          },
+          {
+            "energy": 0.20049,
+            "probability": 0.30729,
+            "error": 0.03646
+          },
+          {
+            "energy": 0.30074,
+            "probability": 0.33854,
+            "error": 0.03125
+          },
+          {
+            "energy": 0.40098,
+            "probability": 0.30208,
+            "error": 0.03125
+          },
+          {
+            "energy": 0.50123,
+            "probability": 0.28646,
+            "error": 0.03125
+          },
+          {
+            "energy": 0.60147,
+            "probability": 0.30729,
+            "error": 0.03646
+          },
+          {
+            "energy": 0.70172,
+            "probability": 0.29688,
+            "error": 0.03125
+          },
+          {
+            "energy": 0.80197,
+            "probability": 0.30208,
+            "error": 0.03125
+          },
+          {
+            "energy": 0.90221,
+            "probability": 0.32813,
+            "error": 0.03125
+          },
+          {
+            "energy": 0.99951,
+            "probability": 0.28646,
+            "error": 0.03125
+          },
+          {
+            "energy": 1.09975,
+            "probability": 0.29167,
+            "error": 0.02604
+          },
+          {
+            "energy": 1.20295,
+            "probability": 0.28125,
+            "error": 0.02604
+          }
+        ],
+        "1": [
+          {
+            "energy": 0.10025,
+            "probability": 0.43229,
+            "error": 0.04688
+          },
+          {
+            "energy": 0.20049,
+            "probability": 0.33854,
+            "error": 0.03646
+          },
+          {
+            "energy": 0.30074,
+            "probability": 0.24479,
+            "error": 0.02604
+          },
+          {
+            "energy": 0.40098,
+            "probability": 0.20833,
+            "error": 0.02083
+          },
+          {
+            "energy": 0.50123,
+            "probability": 0.18229,
+            "error": 0.02604
+          },
+          {
+            "energy": 0.60147,
+            "probability": 0.13542,
+            "error": 0.02604
+          },
+          {
+            "energy": 0.70172,
+            "probability": 0.10417,
+            "error": 0.02083
+          },
+          {
+            "energy": 0.80197,
+            "probability": 0.09896
+          },
+          {
+            "energy": 0.90221,
+            "probability": 0.08854
+          },
+          {
+            "energy": 1.00246,
+            "probability": 0.07292
+          },
+          {
+            "energy": 1.1027,
+            "probability": 0.07292
+          },
+          {
+            "energy": 1.2,
+            "probability": 0.08333,
+            "error": 0.02083
+          }
+        ]
+      }
+    }
+  ]
+}
