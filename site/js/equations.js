@@ -62,7 +62,7 @@ export function connectEquations({ getState, seek, jump }) {
     timeControl.disabled = false;
   }
 
-  function renderHamiltonian(trajectory, frame) {
+  function renderHamiltonian(trajectory, frame, energyDomain) {
     const scale = couplingControl.valueAsNumber / 100;
     const affinity = frame.u1 - frame.u0;
     const strength = scale * frame.coupling;
@@ -81,7 +81,7 @@ export function connectEquations({ getState, seek, jump }) {
         replace('eq-h-kk-' + label, fixed(bath.energies[index], 4));
       }
     }
-    drawSpectrum(hamiltonianCanvas, trajectory, calculatedSpectrum, 'character', null);
+    drawSpectrum(hamiltonianCanvas, trajectory, calculatedSpectrum, energyDomain, 'character', null);
     hamiltonianCanvas.setAttribute('aria-label', 'Bare and adiabatic orbital energies at ' + fixed(frame.time, 1)
       + ' femtoseconds with coupling at ' + fixed(100 * scale, 0) + ' percent');
   }
@@ -186,7 +186,7 @@ export function connectEquations({ getState, seek, jump }) {
   }
 
   function draw() {
-    const { frame, trajectory, time, eventIndex } = getState();
+    const { frame, trajectory, energyDomain, time, eventIndex } = getState();
     if (!trajectory || !frame) return;
     if (loadedTrajectory !== trajectory) prepareTrajectory(trajectory);
     timeControl.value = time;
@@ -199,7 +199,7 @@ export function connectEquations({ getState, seek, jump }) {
       eventControl.value = event ? exactIndex : '';
       if (event) orbitalControl.value = event.to;
     }
-    if (mode === 'hamiltonian') renderHamiltonian(trajectory, frame);
+    if (mode === 'hamiltonian') renderHamiltonian(trajectory, frame, energyDomain);
     else if (mode === 'surface') renderSurface(frame, event);
     else if (mode === 'wave') renderWave(trajectory, frame);
     else renderHop(frame, event);

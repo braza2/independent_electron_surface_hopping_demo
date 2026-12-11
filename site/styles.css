@@ -154,7 +154,7 @@ canvas { display: block; width: 100%; }
 .segment button { min-height: 2rem; padding: .3rem .66rem; border-color: transparent; background: transparent; white-space: nowrap; color: #475b70; }
 .segment button:hover:enabled { background: #e2e8ee; }
 .segment button[aria-pressed="true"] { background: white; box-shadow: 0 1px 3px #1f32431c; color: #123954; }
-#spectrum { height: 263px; flex: 1 0 234px; }
+#spectrum { height: 235px; flex: none; }
 .spectrum-legend i { width: .75rem; height: .2rem; background: #b3782c; border-radius: 10px; }
 .hamiltonian-readout { font-size: .85rem; color: #42566c; }
 .orbital-row { display: flex; align-items: center; gap: .55rem; min-height: 2.8rem; }
@@ -336,7 +336,6 @@ canvas { display: block; width: 100%; }
 
 @media (max-width: 880px) {
   .collision-grid, .detail-grid, .experiment-grid { grid-template-columns: minmax(0, 1fr); }
-  #spectrum { height: 235px; flex-basis: auto; }
   #scene { height: 310px; }
 }
 @media (max-width: 700px) {

@@ -104,27 +104,38 @@ export function drawScene(canvas, trajectory, frame) {
   labelAtom('O', oxygen, nitrogen);
 }
 
-export function drawSpectrum(canvas, trajectory, frame, mode, selected, event = null) {
+export function spectrumEnergyDomain(trajectory) {
+  let low = Infinity;
+  let high = -Infinity;
+  for (const frame of trajectory.frames) {
+    const bare = frame.u1 - frame.u0;
+    low = Math.min(low, bare, frame.levels[0]);
+    high = Math.max(high, bare, frame.levels.at(-1));
+  }
+  // The extreme eigenvalues at full coupling bound those at weaker coupling too.
+  return [Math.min(-4, 2 * Math.floor((low - 0.1) / 2)), Math.max(4, 2 * Math.ceil((high + 0.1) / 2))];
+}
+
+export function drawSpectrum(canvas, trajectory, frame, energyDomain, mode, selected, event = null) {
   const { ctx, width, height } = prepare(canvas);
   if (!frame) return null;
   const left = 37;
   const right = width - 9;
   const middle = (left + right) / 2;
   const bare = frame.u1 - frame.u0;
-  const yMax = Math.max(4, Math.ceil(Math.max(bare, frame.levels.at(-1)) + 0.12));
-  const yMin = Math.min(-4, Math.floor(frame.levels[0] - 0.1));
+  const [yMin, yMax] = energyDomain;
   const position = value => height - 17 - (value - yMin) * (height - 41) / (yMax - yMin);
   const levelPositions = frame.levels.map(position);
 
   text(ctx, 'Bare orbitals', (left + middle) / 2, 12, color.ink, 'center');
   text(ctx, mode === 'character' ? 'Adiabatic orbitals' : 'Mixed orbitals', (middle + right) / 2, 12, color.ink, 'center');
-  for (let value = 2 * Math.ceil(yMin / 2); value <= yMax; value += 2) {
+  for (const value of ticks(energyDomain, 6)) {
     const dashed = value === 0;
     const y = position(value);
     if (dashed) ctx.setLineDash([4, 4]);
     line(ctx, left, y, right, y, dashed ? '#758399' : color.grid);
     ctx.setLineDash([]);
-    text(ctx, value === 0 ? '0' : String(value), left - 7, y + 4, color.muted, 'right');
+    text(ctx, axisNumber(value), left - 7, y + 4, color.muted, 'right');
   }
   text(ctx, 'eV', 9, 14, color.muted);
   text(ctx, 'Fermi level', left + 5, position(0) - 5, color.muted);

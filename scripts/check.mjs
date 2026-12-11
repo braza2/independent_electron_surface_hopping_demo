@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { makeBath, makeSpectrum, diagonalize } from '../site/js/electronic.js';
+import { spectrumEnergyDomain } from '../site/js/plots.js';
 import { evaluatePotential, makeBonds, makePotentialWorkspace, makeSlab, MOLECULE_SITE, putMolecule } from '../site/js/potential.js';
 import { rescaleForHop, runTrajectory } from '../site/js/simulation.js';
 
@@ -101,6 +102,12 @@ for (const key of ['direct', 'multibounce', 'adiabatic']) {
   assert.equal(example.frames.at(-1).time, example.summary.duration);
   assert.ok(example.frames.every((f, i) => i === 0 || f.time > example.frames[i - 1].time));
   assert.ok(example.frames.every(f => f.gold.length === example.gold.length * 3 && f.levels.length === example.metal.length + 1));
+  const [low, high] = spectrumEnergyDomain(example);
+  for (const frame of example.frames) {
+    const bare = frame.u1 - frame.u0;
+    assert.ok(low < Math.min(bare, frame.levels[0]) && high > Math.max(bare, frame.levels.at(-1)),
+      'The replay energy domain contains the bare and mixed orbitals in every frame');
+  }
   assert.ok(example.summary.maxDrift < 0.003);
   if (key === 'direct') assert.equal(example.summary.accepted, trajectory.summary.accepted);
   if (key === 'multibounce') {

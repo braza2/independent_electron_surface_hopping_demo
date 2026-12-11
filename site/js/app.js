@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS, normalizeSettings } from './simulation.js';
-import { color, drawEnsemble, drawPlot, drawScene, drawSpectrum, makeLegend } from './plots.js';
+import { color, drawEnsemble, drawPlot, drawScene, drawSpectrum, makeLegend, spectrumEnergyDomain } from './plots.js';
 import { connectPotentialView } from './potential-view.js';
 import { connectEquations } from './equations.js';
 
@@ -56,6 +56,7 @@ let traceMode = 'energy';
 let traceConfig;
 let traceSpace;
 let spectrumSpace;
+let energyDomain;
 let animation = null;
 let lastTick = 0;
 let worker = null;
@@ -173,7 +174,7 @@ function drawElectronic() {
   if (!frame) return;
   const index = orbital.value === '' ? null : Number(orbital.value);
   const event = trajectory.events[currentEvent];
-  spectrumSpace = drawSpectrum(spectrum, trajectory, frame, occupation, index, event);
+  spectrumSpace = drawSpectrum(spectrum, trajectory, frame, energyDomain, occupation, index, event);
   byId('occupation-key').textContent = occupation === 'active' ? '● Active occupation' : '● Dot size shows quantum population';
   byId('spectrum-hop-key').hidden = event?.to === undefined;
   byId('hamiltonian-readout').textContent = 'Bare NO level ' + (frame.u1 - frame.u0).toFixed(2)
@@ -206,7 +207,7 @@ function setTrace() {
 
 const drawPotential = connectPotentialView(() => ({ frame, trajectory }));
 const drawEquations = connectEquations({
-  getState: () => ({ frame, trajectory, time: selectedTime, eventIndex: currentEvent }),
+  getState: () => ({ frame, trajectory, energyDomain, time: selectedTime, eventIndex: currentEvent }),
   seek: time => {
     pause();
     unselectEvent();
@@ -263,6 +264,7 @@ const outcomeLabels = { scattered: 'Scattered', 'timed-out': 'Time limit reached
 function loadTrajectory(data, preferEncounter = true) {
   pause();
   trajectory = data;
+  energyDomain = spectrumEnergyDomain(data);
   frame = null;
   previousEventsKey = '';
   currentEvent = null;
