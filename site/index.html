@@ -19,9 +19,11 @@
         Surface Dynamics
       </a>
       <nav aria-label="On this page">
+        <a href="#theory">Theory</a>
         <a href="#collision">Collision</a>
         <a href="#equations">Equations</a>
         <a href="#potential">Potential</a>
+        <a href="#compare">Compare</a>
         <a href="#experiments">Experiments</a>
       </nav>
     </div>
@@ -35,7 +37,10 @@
           <h1 id="page-title">NO scattering on Au(111)</h1>
           <p class="intro-copy">When vibrationally excited nitric oxide scatters from gold, some of the energy in the N–O stretch can end up in the metal’s electrons. How much does that pathway change the probability that the molecule leaves in a lower vibrational state? This question makes NO on Au(111) a benchmark for nonadiabatic dynamics at metal surfaces.</p>
         </div>
-        <a class="replay-link" href="#collision">Go to the replay</a>
+        <div class="intro-links">
+          <a class="replay-link" href="#theory">Learn the theory</a>
+          <a class="replay-link" href="#collision">Explore the replay</a>
+        </div>
       </div>
       <div class="intro-sections">
         <section aria-labelledby="intro-motivation">
@@ -51,7 +56,132 @@
           <p>A Newns–Anderson Hamiltonian couples the NO affinity orbital to a discretized Au band. The difference between the neutral and anion potentials sets the bare NO level. Independent-electron surface hopping (IESH) propagates the electronic wavefunctions while the nuclei move classically on the active surface. An accepted hop replaces one occupied orbital in the active configuration and rescales the nuclear momenta to conserve energy. <a href="https://doi.org/10.1063/1.3125436">Shenvi et al. (2009), IESH method</a></p>
         </section>
       </div>
+      <div class="beam" role="img" aria-label="Infrared preparation of NO in v = 3, collision with gold, then state-resolved detection in v = 3, 2 and 1">
+        <span><b>IR preparation</b>NO · <i>v</i> = 3</span>
+        <canvas id="beam-scene"></canvas>
+        <span><b>UV detection</b><i>v</i> = 3, 2, 1</span>
+      </div>
+      <details class="extension" id="preview">
+        <summary>Preview one direct encounter</summary>
+        <div class="lab-grid">
+          <canvas id="preview-scene" role="img" aria-label="Recorded direct encounter"></canvas>
+          <div>
+            <p>Drag through the encounter. Nitrogen is blue and oxygen is red. Watch the N–O bond stretch and contract as the molecule approaches the gold and turns around.</p>
+            <label class="scrub">Recorded frame <input id="preview-frame" type="range" min="0" max="1" value="0" disabled></label>
+            <output id="preview-readout">Loading the direct trajectory…</output>
+            <p>When the center of mass turns, does the bond turn with it?</p>
+          </div>
+        </div>
+      </details>
       <p class="intro-benchmark">The replay uses the 2009 analytic potential. The benchmark compares the beam measurements with IESH predictions on the original potential and a newer one fitted to PW91 density-functional calculations. <a href="https://doi.org/10.1038/s41467-025-65513-5">Meng &amp; Jiang (2025)</a></p>
+    </section>
+
+    <section id="theory" class="section" aria-labelledby="theory-title">
+      <div class="section-heading">
+        <div><h2 id="theory-title">From a bond to a metal band</h2>
+          <p>Can NO gain electron density during approach and still leave the metal in its ground state?</p>
+        </div>
+        <a href="#collision">Return to the collision</a>
+      </div>
+      <div class="card lab">
+        <div class="lesson-nav segment" role="group" aria-label="Theory lessons">
+          <button data-lesson="orbitals" aria-pressed="true">Molecular orbitals</button>
+          <button data-lesson="phase" aria-pressed="false">Quantum time evolution</button>
+          <button data-lesson="basis" aria-pressed="false">Adiabatic vs. diabatic</button>
+          <button data-lesson="sweep" aria-pressed="false">Nonadiabatic motion</button>
+          <button data-lesson="fit" aria-pressed="false">Choosing a basis</button>
+          <button data-lesson="step" aria-pressed="false">One IESH step</button>
+        </div>
+        <div class="lab-grid">
+          <div class="lesson-copy">
+            <form id="orbitals">
+              <h3>What changes when NO accepts an electron?</h3>
+              <p>An orbital is a one-electron wavefunction. Build a molecular orbital by combining an atomic p orbital on N with one on O. Their signs determine where the amplitudes reinforce or cancel. A node is a surface where the amplitude vanishes. Predict which has the longer bond, neutral NO or NO⁻.</p>
+              <div class="fields">
+                <label>Combination<select id="orbital-kind"><option value="anti">Antibonding π*</option><option value="bond">Bonding π</option></select></label>
+                <label>Show<select id="orbital-view"><option value="sign">Signed amplitude ψ</option><option value="density">Density |ψ|²</option></select></label>
+              </div>
+              <label>Separation r (Å)<input id="separation" type="range" min="0.9" max="1.75" step="0.01" value="1.15"></label>
+              <p>Neutral NO has one unpaired electron in its π* orbitals. This model tracks the capacity to accept an additional electron with one effective affinity orbital. Zero affinity occupation is compatible with an open-shell molecule.</p>
+              <details><summary>What does the beam prepare?</summary>
+                <p>An infrared pulse selects the vibrational quantum number <i>v</i> = 3. A stationary vibrational state has a time-independent bond-length probability density. In the replay, a classical oscillator starts at the bond minimum with the corresponding energy. The outgoing Morse action gives an approximate final <i>v</i>.</p>
+                <p>Each run represents one encounter. Many encounters give final-state fractions. A dilute beam and low coverage motivate independent collisions. Dense beams or accumulated adsorbates could require NO–NO interactions.</p>
+              </details>
+            </form>
+            <form id="phase" hidden>
+              <h3>Can a phase move an electron?</h3>
+              <p>Put one electron in two identical wells. The components of |ψ⟩ in the localized basis |L⟩, |R⟩ are complex amplitudes. Square their magnitudes to predict detection probabilities. Which of the preparations below can produce oscillations?</p>
+              <div class="formula"><math display="block"><mi>i</mi><mi>ℏ</mi><msub><mo>∂</mo><mi>t</mi></msub><mi>ψ</mi><mo>=</mo><mi>H</mi><mi>ψ</mi></math></div>
+              <p>The Hamiltonian H represents energy and determines how the state evolves. Set both well energies to zero and connect them by V. The energy eigenstates then have energies −V and +V. A localized electron starts with equal amplitudes in those two states.</p>
+              <label>Prepare<select id="prepare-state"><option value="left">Left well · coherent</option><option value="lower">Lower energy eigenstate</option><option value="mixture">Equal statistical mixture</option></select></label>
+              <label>Coupling V (eV)<input id="phase-v" type="range" min="0" max=".5" step=".01" value=".2"></label>
+              <label>Time (fs)<input id="phase-time" type="range" min="0" max="20" step=".01" value="0"></label>
+              <label>Common phase (degrees)<input id="common-phase" type="range" min="0" max="360" value="0"></label>
+              <details><summary>Why does coherence matter?</summary>
+                <p>Each energy component acquires a factor exp(−iEt/ℏ). For a left preparation, P(L) = cos²(Vt/ℏ). The density matrix ρ = |ψ⟩⟨ψ| has off-diagonal terms in the energy basis that carry relative phase. An equal statistical mixture has ρ = I/2 and no interference. A collection of random hopping histories samples a separate algorithmic choice.</p>
+              </details>
+            </form>
+            <form id="basis" hidden>
+              <h3>Can an eigenstate change sides?</h3>
+              <p>Freeze the nuclei. Tilt the wells by changing the energy bias q. Our <strong>diabatic</strong> states keep their left and right labels. The <strong>adiabatic</strong> states diagonalize H at each q. Predict which label stays with the lower curve as q changes sign.</p>
+              <div class="formula"><math display="block"><mi>H</mi><mo>=</mo><mo>(</mo><mtable><mtr><mtd><mi>q</mi></mtd><mtd><mi>V</mi></mtd></mtr><mtr><mtd><mi>V</mi></mtd><mtd><mo>−</mo><mi>q</mi></mtd></mtr></mtable><mo>)</mo><mspace width="1em"/><msub><mi>E</mi><mo>±</mo></msub><mo>=</mo><mo>±</mo><msqrt><msup><mi>q</mi><mn>2</mn></msup><mo>+</mo><msup><mi>V</mi><mn>2</mn></msup></msqrt></math></div>
+              <label>Bias q (eV)<input id="bias" type="range" min="-1" max="1" step=".01" value="-.5"></label>
+              <label>Coupling V (eV)<input id="basis-v" type="range" min="0" max=".5" step=".01" value=".2"></label>
+              <div class="fields">
+                <label>Follow<select id="follow"><option value="low">Lower energy</option><option value="left">Left character</option></select></label>
+                <label>Express |L⟩ in<select id="coordinates"><option value="local">Localized basis</option><option value="eigen">Energy basis</option></select></label>
+              </div>
+              <p>Switch coordinates for a separate, fixed test state |L⟩. Transform the detector P and state vector together. The left detection probability is ⟨ψ|P|ψ⟩. The clock stays stopped.</p>
+            </form>
+            <form id="sweep" hidden>
+              <h3>What makes a transition nonadiabatic?</h3>
+              <p>Start in the lower eigenstate at q = −1 eV. Sweep to +1 eV. Will the electron stay on the lower branch, or stay in the left well? Compare a 1 fs passage with a 60 fs passage.</p>
+              <label>Passage duration (fs)<input id="duration" type="range" min="1" max="80" value="12"></label>
+              <label>Coupling V (eV)<input id="sweep-v" type="range" min="0" max=".5" step=".01" value=".2"></label>
+              <label>Passage progress<input id="sweep-time" type="range" min="0" max="240" value="240"></label>
+              <p>Adiabatic following keeps the electron on one instantaneous energy branch. Transfer between those branches is a nonadiabatic transition. The four curves below the wells describe one continuously evolving state in two bases.</p>
+              <details><summary>How does the moving basis enter?</summary>
+                <p>Insert ψ = ∑ⱼ cⱼφⱼ(t) into the Schrödinger equation. The product rule differentiates both cⱼ and φⱼ. Project onto φᵢ and move the basis derivative to the right.</p>
+                <div class="formula"><math display="block"><mi>i</mi><mi>ℏ</mi><msub><mover><mi>c</mi><mo>˙</mo></mover><mi>i</mi></msub><mo>=</mo><msub><mi>ε</mi><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub><mo>−</mo><mi>i</mi><mi>ℏ</mi><munder><mo>∑</mo><mi>j</mi></munder><mrow><mo>⟨</mo><msub><mi>ϕ</mi><mi>i</mi></msub><mo>|</mo><msub><mo>∂</mo><mi>t</mi></msub><msub><mi>ϕ</mi><mi>j</mi></msub><mo>⟩</mo></mrow><msub><mi>c</mi><mi>j</mi></msub></math></div>
+                <p>Along a nuclear path the bracket becomes the velocity coupling Dᵢⱼ in the hop inspector. A passive change of coordinates alone preserves every physical prediction.</p>
+              </details>
+            </form>
+            <form id="fit" hidden>
+              <h3>Do the energies identify the charge states?</h3>
+              <p>Let L mean neutral NO plus gold, and R mean NO⁻ plus a hole in gold. Both have the same total electron count. Rotate a two-state Hamiltonian with energies −1 and +1 eV. Can you infer the charge distribution from these energies alone?</p>
+              <label>Rotation (degrees)<input id="rotation" type="range" min="0" max="90" value="30"></label>
+              <label>Experiment<select id="detector"><option value="rotate">Rotate the basis and charge detector</option><option value="fixed">Hold physical charge detector fixed</option></select></label>
+              <p>The historical fit models charge states and coupling with analytic functions. Constrained DFT can target fragment charges explicitly. Check dissociation limits, charge localization, smooth coupling, held-out forces and scattering distributions. Test missing states by enlarging the orbital space.</p>
+              <details><summary>How does this become a metal band?</summary><p>In the one-electron Hamiltonian the molecular diagonal is U₁ − U₀ and each metal level k couples through wₖV. At U₀ = U₁ the bare level lines up with the Fermi reference. Occupations, motion and coupling determine whether a hop occurs. Here “impurity” denotes a localized orbital coupled to a host band. A mixed state describes a statistical preparation.</p></details>
+            </form>
+            <form id="step" hidden>
+              <h3>Does an occupied level live on NO?</h3>
+              <p>Inspect a recorded 0.1 fs step. Predict whether the destination orbital must have a large NO component for a hop to succeed.</p>
+              <label>Inspect first attempt<select id="attempt-example"><option value="direct">Direct scattering</option><option value="multibounce">Multiple bounces</option></select></label>
+              <p>Select any of the four readouts to locate it in the spectrum. The first three refer to the destination level after the attempt. The fourth refers to the bare NO orbital.</p>
+              <p>At the current geometry, diagonalize the one-electron Hamiltonian. The active configuration is a Slater determinant, an antisymmetric product of occupied orbitals. Its energy gradient sets the force. The propagated orbitals supply the quantum amplitudes.</p>
+              <p>Only occupied-to-empty replacements are eligible. Overlaps and velocity couplings set candidate probabilities. A random draw proposes a switch. Check the directional kinetic energy, then propagate the wavefunctions and advance the nuclei to the next geometry.</p>
+              <a href="#equations" id="lesson-inspect">Open this decision in the equations</a>
+            </form>
+          </div>
+          <div class="lesson-visual">
+            <canvas id="concept" role="img"></canvas>
+            <canvas id="concept-chart" role="img"></canvas>
+            <div id="step-values" role="group" aria-label="Inspect a quantity" hidden>
+              <button>NO character<b></b></button><button>Quantum population<b></b></button>
+              <button>Active occupation<b></b></button><button>NO affinity population<b></b></button>
+            </div>
+            <div id="concept-values"></div>
+            <div class="tools">
+              <button id="lesson-play" hidden>Animate</button>
+              <button id="lesson-reset">Reset</button>
+              <button class="primary blue" id="lesson-reveal">Reveal explanation</button>
+            </div>
+            <p id="lesson-answer" hidden aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="lesson-footer"><a href="#collision">Explore the replay</a><button id="lesson-next">Next lesson →</button></div>
+      </div>
     </section>
 
     <section id="collision" class="section" aria-labelledby="collision-heading">
@@ -69,6 +199,24 @@
         </label>
       </div>
 
+      <div class="tools replay-tools">
+        <button class="primary blue" id="guide-start" disabled>Start guided replay</button>
+        <label><input id="rotate-scene" type="checkbox"> Rotate in 3D</label>
+        <label><input id="show-theta" type="checkbox"> Orientation</label>
+        <label><input id="show-force" type="checkbox"> Forces</label>
+        <label><input id="show-halo" type="checkbox"> Affinity halo</label>
+        <label><input id="show-stretch" type="checkbox"> Stretch</label>
+        <label>Au motion <select id="magnify"><option value="1">1×</option><option value="3">3×</option><option value="6">6×</option></select></label>
+      </div>
+      <div id="camera" class="tools" hidden>
+        <label>Azimuth<input id="azimuth" type="range" min="-180" max="180" value="28"></label>
+        <label>Elevation<input id="elevation" type="range" min="0" max="90" value="24"></label>
+        <span>Drag the view or use the sliders.</span>
+      </div>
+      <div id="guide" hidden class="guided">
+        <div aria-live="polite"><h3 id="guide-title"></h3><p id="guide-prompt"></p><p id="guide-answer" hidden></p></div>
+        <div class="tools"><button id="guide-reveal">Reveal</button><button id="guide-next">Continue</button><a id="guide-equation" href="#equations">See equation</a></div>
+      </div>
       <div class="collision-grid">
         <div class="card scene-card">
           <div class="scene-header">
@@ -105,10 +253,13 @@
           <div class="segment" role="group" aria-label="Orbital occupations shown">
             <button type="button" data-occupation="active" aria-pressed="true" title="Discrete occupations used to compute forces">Active</button>
             <button type="button" data-occupation="population" aria-pressed="false" title="Populations of the propagated electronic wavefunction">Quantum</button>
+            <button type="button" id="zoom" aria-pressed="false">Fermi zoom</button>
           </div>
           <canvas id="spectrum" role="img" aria-label="Bare and mixed orbital energies relative to the Fermi level"></canvas>
           <div class="spectrum-legend"><span><i></i>NO character</span><span id="occupation-key">● Active occupation</span><span id="spectrum-hop-key" hidden>Dashed origin · solid destination</span></div>
           <output class="hamiltonian-readout" id="hamiltonian-readout"></output>
+          <output class="card-footnote" id="pairs"></output>
+          <a class="card-footnote" href="#theory" data-teach="basis">How does mixing change orbital character?</a>
           <div class="orbital-row">
             <label class="sr-only" for="orbital-select">Inspect a mixed orbital</label>
             <select id="orbital-select" disabled><option>Mixed orbital</option></select>
@@ -117,6 +268,12 @@
         </div>
       </div>
 
+      <p id="overlay-key" class="card-footnote"></p>
+      <div id="stretch-panel" class="card lab lab-grid" hidden>
+        <div><h3>One bond along the path</h3><canvas role="img" aria-label="Bond length versus replay time" id="stretch-trace"></canvas></div>
+        <div><h3>Gas-phase Morse potential</h3><canvas role="img" aria-label="Bond potential and vibrational energy at this bond length" id="morse"></canvas>
+        <p id="morse-label" class="card-footnote"></p></div>
+      </div>
       <dl class="readouts" aria-label="Current trajectory frame">
         <div><dt>NO height</dt><dd id="metric-height">—</dd></div>
         <div><dt>N–O bond</dt><dd id="metric-bond">—</dd></div>
@@ -130,6 +287,12 @@
         <p>Use <strong>Jump to</strong> in <strong>Collision events</strong> to visit the first hop, <strong>19 → 23</strong> at 328.7 fs. The molecule is still approaching. Its bounce comes at 352.4 fs, and another hop follows at 479.3 fs. In <strong>Energy</strong>, compare when the electronic excitation steps up with how the bond energy changes throughout the encounter. The plotted bond energy uses the gas-phase bond potential, so it is easiest to interpret far from the surface.</p>
       </div>
 
+      <div class="card lab">
+        <div class="tools spread"><h3>Orbital energies through the collision</h3><a href="#theory" data-teach="basis">How does character change?</a></div>
+        <p class="card-footnote" id="history-caption"></p>
+        <canvas id="history-chart" role="img" aria-label="Energy ordered levels with the current time and hop attempts"></canvas>
+        <label class="scrub">Replay time <output id="history-time"></output><input type="range" id="history-seek" step="0.1" value="0" disabled></label>
+      </div>
       <div class="card run-card">
         <div class="card-heading">
           <h3>Run a collision</h3>
@@ -148,6 +311,7 @@
               <label>Dynamics<select name="dynamics"><option value="iesh">IESH</option><option value="adiabatic">Adiabatic ground state</option></select></label>
               <label>Gold slab<select name="lattice"><option value="moving">Moving, bottom layer fixed</option><option value="frozen">Frozen</option></select></label>
               <label>Metal levels<select name="metalLevels"><option>20</option><option selected>40</option><option>80</option></select></label>
+              <label>Coupling scale<select name="couplingScale"><option value="1">100%</option><option value="0.5">50%</option><option value="0.25">25%</option></select></label>
             </div>
           </details>
           <div class="run-actions">
@@ -178,9 +342,26 @@
             <select id="event-select" disabled><option value="">Select an event</option></select>
           </label>
           <ol id="event-list" class="event-list" aria-label="Events closest to the current time"></ol>
+          <details id="clusters" hidden><summary>Attempts between bounces</summary>
+            <p class="card-footnote">Select an interval to inspect its first attempt.</p>
+            <ol class="event-list" id="cluster-list"></ol>
+          </details>
           <p id="trajectory-quality"></p>
           <a class="event-equations" href="#equations" id="inspect-hop">Inspect a hop in the equations</a>
         </div>
+      </div>
+      <div class="card lab">
+        <div class="tools spread"><h3>Where did the energy go?</h3><output id="budget-time"></output></div>
+        <p class="card-footnote">Read each row of numbers as incoming / current / final, in eV. The vertical line marks zero. The reference is the filled bare metal band.</p>
+        <div id="energy-budget"></div>
+        <p id="exchange"></p>
+        <details><summary>Why can interaction energy be negative?</summary>
+          <p>Start with the ground potential U₀ plus the sum of the lowest occupied orbital energies. Subtract the energy of the filled bare gold band, the isolated neutral bond potential and the gold lattice potential. What remains is the interaction. A negative value means that bringing these fragments together lowers their ground energy at this geometry.</p>
+          <p>The bond and lattice terms already include their own potential energies. The electronic bar adds only the active configuration’s excess above the ground filling. Together the six terms recover the total energy relative to the bare band.</p>
+        </details>
+        <details><summary>Do two hops account for two vibrational quanta?</summary>
+          <p>In Direct scattering the two gaps are 0.2086 and 0.0241 eV. Orbital energies also evolve between hops. The final bond motion gives <i>v</i> ≈ 1. In the ground-state comparison the molecule reaches <i>v</i> ≈ 2 with zero hops. Nuclear modes can exchange energy throughout the encounter.</p>
+        </details>
       </div>
     </section>
 
@@ -194,6 +375,7 @@
         <p>The <strong>Active surface</strong> uses the sum of the energies of the occupied adiabatic orbitals, plus the neutral potential. Its negative gradient gives the nuclear forces. Meanwhile the <strong>Wavefunction</strong> evolves coherently. Drag the phase slider to rotate one component through part of a step. At fixed geometry this phase rotation preserves its squared magnitude. As the nuclei move, the adiabatic basis changes and the quantum populations can change.</p>
       </div>
       <div class="card equations-card">
+        <div class="tools study-links"><a href="#theory" data-teach="phase">Review quantum phases</a><a href="#theory" data-teach="sweep">Explore a crossing</a><a href="#theory" data-teach="step">Understand occupations</a></div>
         <div class="equation-toolbar">
           <div class="segment" role="group" aria-label="IESH equation">
             <button type="button" data-equation="hamiltonian" aria-controls="equation-hamiltonian" aria-pressed="true">Hamiltonian</button>
@@ -240,6 +422,23 @@
           </div>
         </article>
 
+        <details id="matrix-lab" class="extension">
+          <summary>Explore the full matrix, eigenvectors and NO density of states</summary>
+          <p>At this frame, vary the number of metal levels and the coupling above. Select a matrix cell by touch or row and column. The outline in the spectrum follows the chosen eigenvector.</p>
+          <div class="fields">
+            <label>Metal grid<select id="matrix-grid"><option value="0">Replay grid</option><option>20</option><option>40</option><option>80</option></select></label>
+            <label>Matrix<select id="matrix-basis"><option value="bare">Bare</option><option value="eigen">Diagonalized</option></select></label>
+            <label>Row<input id="matrix-row" type="number" min="1" value="1"></label>
+            <label>Column<input id="matrix-column" type="number" min="1" value="2"></label>
+            <label>Eigenvector<select id="matrix-level"></select></label>
+            <label>Gaussian σ (eV)<input id="dos-width" type="range" min=".03" max=".4" step=".01" value=".12"></label>
+          </div>
+          <div class="lab-grid">
+            <div><canvas id="matrix" role="img" aria-label="Hamiltonian heatmap"></canvas><p class="card-footnote">Blue negative · white zero · rust positive. Square-root color scale. The bare NO basis function comes first.</p><output id="cell-info"></output></div>
+            <div><canvas id="dos" role="img" aria-label="NO projected density of states"></canvas>
+            <output id="dos-info"></output><p>Each level contributes a unit-area Gaussian weighted by its NO character. The dashed curve isolates the selected contribution. Changing σ smooths the drawing. Changing coupling alters the mixing itself.</p></div>
+          </div>
+        </details>
         <article class="equation-panel" id="equation-surface" hidden>
           <div class="equation-copy">
             <h3>Turn occupations into nuclear forces</h3>
@@ -427,18 +626,56 @@
             <label>Impact site<select id="pes-site"><option value="hollow">HCP hollow</option><option value="top">Atop</option><option value="bridge">Bridge</option></select></label>
             <label id="pes-terms-label" hidden>Charge state<select id="pes-terms"><option value="anion">Anion</option><option value="neutral">Neutral</option></select></label>
             <label class="check-label" id="pes-overlay-label" hidden><input id="pes-overlay" type="checkbox" checked> Project current trajectory</label>
+            <label id="map-type-label" hidden>Map<select id="map-type"><option value="gap">Gap U₁ − U₀</option><option value="neutral">Neutral U₀</option><option value="ion">Anion U₁</option><option value="coupling">Coupling |V|</option><option value="ground">Adiabatic ground</option></select></label>
+            <label id="map-force-label" class="check-label" hidden><input type="checkbox" id="map-force"> Negative gradient</label>
           </div>
         </div>
         <canvas id="pes-chart" role="img" aria-label="Neutral and anion potential energy versus center-of-mass height"></canvas>
+        <label id="map-time-label" class="scrub" hidden>Replay sample <output id="map-time-value"></output>
+          <input id="map-time" type="range" min="0" max="1" value="0" step="0.1">
+        </label>
         <div class="plot-footer">
           <div class="legend" id="pes-legend"></div>
           <p id="pes-caption">Original potential, fixed Au lattice, one lateral site and orientation.</p>
           <output id="pes-point" aria-live="polite"></output>
+          <a href="#theory" data-teach="fit">How do we validate a diabatic basis?</a>
         </div>
       </div>
       <div class="tutorial-prose">
         <p>Keep <strong>Nitrogen down</strong> and <strong>HCP hollow</strong> selected. In <strong>Diabatic energies</strong>, compare a 1.15 Å bond with a 1.60 Å bond. The stretched molecule shows a crossing near 2.6 Å of center-of-mass height. In <strong>Hamiltonian inputs</strong>, that is where the difference <i>U</i><sub>1</sub> − <i>U</i><sub>0</sub> brings the bare NO level into alignment with the Fermi energy. The coupling controls how strongly that level mixes with the gold orbitals.</p>
         <p>In <strong>Crossing map</strong>, follow the seam where that energy difference is zero. Change the orientation and see how the seam moves relative to the projected trajectory. The map holds orientation, impact site, and Au geometry fixed, while the replay evaluates the energies at the actual atomic positions at each step. The seam locates energetic alignment with the Fermi level. To find a hop, follow the occupations, motion, and energy test in the replay.</p>
+      </div>
+    </section>
+
+    <section id="compare" class="section" aria-labelledby="comparison-heading">
+      <div class="section-heading"><h2 id="comparison-heading">Compare two encounters</h2></div>
+      <div class="card lab">
+        <div class="tools">
+          <label>Change <select id="contrast">
+            <option value="dynamics">IESH vs. adiabatic</option>
+            <option value="attempt">First attempts · different conditions</option>
+            <option value="lattice">Moving vs. frozen gold</option>
+            <option value="orientation">N-first vs. O-first</option>
+            <option value="incidentEnergy">Incident energy</option>
+            <option value="couplingScale">Coupling strength</option>
+            <option value="seed">Hopping seed</option>
+          </select></label>
+          <label>Align <select id="alignment"><option value="absolute">Physical time</option><option value="bounce">First bounce</option></select></label>
+          <button id="compare-cancel" hidden>Stop comparison</button>
+          <button id="compare-retry" hidden>Retry</button>
+        </div>
+        <p id="compare-status" role="status"></p>
+        <p id="compare-note"></p>
+        <div id="pair-decision" hidden><button id="predict-pair">Reveal both decisions</button><p id="pair-answer" hidden></p></div>
+        <div class="lab-grid" id="pair" hidden>
+          <div><h3 id="left-condition"></h3><canvas id="left-scene" role="img"></canvas><output id="left-state"></output><canvas id="left-energy" role="img"></canvas></div>
+          <div><h3 id="right-condition"></h3><canvas id="right-scene" role="img"></canvas><output id="right-state"></output><canvas id="right-energy" role="img"></canvas></div>
+        </div>
+        <div class="tools"><button id="pair-play" disabled>Play both</button><label class="scrub">Time <output id="pair-time"></output><input id="pair-seek" type="range" step="0.1" value="0" disabled></label></div>
+        <details><summary>Can NO pick up electron density without leaving an excitation?</summary>
+          <p>Compare the IESH and adiabatic examples. Around 387 fs the NO affinity population reaches about 0.42 in IESH and 0.44 in the adiabatic run. The latter follows the ground configuration throughout. As occupied orbitals acquire NO character, they place more electron density on the molecule.</p>
+          <p>Follow both to their endpoints. Both affinity populations fall back to nearly zero. Only the IESH example leaves electron–hole excitations, carrying about 0.241 eV. To diagnose that transfer, compare the final orbital filling with the ground filling at the same geometry.</p>
+        </details>
       </div>
     </section>
 
@@ -460,9 +697,11 @@
           <canvas id="ensemble-chart" role="img" aria-label="Counts of final vibrational states from a local ensemble"></canvas>
           <p class="card-footnote" id="ensemble-status" aria-live="polite">Start an ensemble to see how individual outcomes vary.</p>
           <p class="card-footnote" id="ensemble-conditions" hidden></p>
+          <p class="card-footnote">For each scattered, bound molecule, round its final Morse action in units of ℏ minus ½ to the nearest nonnegative integer. Percentages use only these assigned outcomes. Timeouts and dissociations stay outside the denominator.</p>
         </div>
         <div class="card plot-card benchmark-card">
           <div class="card-heading"><h3>Published branching ratios</h3><p>NO starts in <em>v</em> = 3. Compare two potentials with measured outcomes.</p></div>
+          <p>Predict how repeated impacts will affect the low-energy relaxation probability. Which potential will be more sensitive?</p>
           <div class="benchmark-controls">
             <label>Final state
               <select id="benchmark-channel"><option value="1">v = 1 · two quanta lost</option><option value="2">v = 2 · one quantum lost</option><option value="3">v = 3 · vibrationally elastic</option></select>
@@ -477,13 +716,27 @@
       </div>
       <div class="tutorial-prose">
         <h3>Ask what changes when the potential changes</h3>
-        <p>On the published plot, select <strong><i>v</i> = 1</strong> and compare the two IESH curves with the measured points. Near 0.1 eV, the original Roy–Shenvi–Tully (RST) model puts about 4.6% of the single-bounce trajectories in that channel. Turn on <strong>Include multi-bounce simulations</strong> and the figure rises to about 43%. The two values sample different sets of trajectories. Look at how much smaller that shift is for the newer PW91-based potential. <a href="https://doi.org/10.1038/s41467-025-65513-5">Meng &amp; Jiang (2025), Fig. 3 and Supplementary Fig. 8</a></p>
+        <details><summary>Check your prediction for the two-quantum loss channel</summary>
+          <p>Near 0.1 eV, the original Roy–Shenvi–Tully (RST) model puts about 4.6% of the single-bounce trajectories in <i>v</i> = 1. Turn on <strong>Include multi-bounce simulations</strong> and the figure rises to about 43%. The two values sample different sets of trajectories. Look at how much smaller that shift is for the newer PW91-based potential. <a href="https://doi.org/10.1038/s41467-025-65513-5">Meng &amp; Jiang (2025), Fig. 3 and Supplementary Fig. 8</a></p>
+        </details>
         <p>The potential shapes how long NO stays close to the surface and how often it comes back. Extra bounces give the molecule more opportunities to exchange energy. Comparing both potentials with the same hopping method shows how sensitive the predicted relaxation can be to the forces and electronic energies that drive the encounter. <a href="https://doi.org/10.1063/1.4861660">Golibrzuch et al. (2014)</a> · <a href="https://doi.org/10.1038/s41467-025-65513-5">Meng &amp; Jiang (2025)</a></p>
         <details>
           <summary>Why report single-bounce and all-trajectory results separately?</summary>
           <p>The measured scattering under these conditions is predominantly direct. Conditioning the simulations on a single bounce compares more similar collision histories. Including all trajectories shows how the model's predicted mix of direct and repeated encounters affects the overall branching ratios.</p>
         </details>
       </div>
+    </section>
+
+    <section class="section tutorial-prose" aria-labelledby="transfer-heading">
+      <h2 id="transfer-heading">Could I use IESH for another system?</h2>
+      <p>Imagine replacing gold with silver. Which quantities in the Hamiltonian would you measure or calculate again?</p>
+      <details><summary>Design a transfer test</summary>
+        <p>Reuse the independent-orbital propagation, determinant overlaps and energy-conserving switch. Revisit the surface lattice, band energies and Fermi reference. Choose molecular orbitals and charge states from electronic structure. Sample relevant geometries, fit energies and coupling functions, and check gradients and charge character on held-out geometries. Converge the metal grid before running a beam ensemble.</p>
+        <p>Match the initial beam distribution, temperature and detection window. Compare angular and vibrational distributions. A model that matches one channel may still get the residence time wrong.</p>
+      </details>
+      <details><summary>Which extensions would the evidence support?</summary>
+        <p>Look for missing resonances before adding molecular orbitals, and spin-dependent data before adding spin channels. A statistical mixture describes uncertain preparation. Strong correlations between electrons may require an interacting model beyond independent particles. Each hypothesis needs its own observable and validation set.</p>
+      </details>
     </section>
 
     <section id="model" class="section model-section" aria-labelledby="model-heading">

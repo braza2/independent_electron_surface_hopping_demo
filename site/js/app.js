@@ -2,6 +2,9 @@ import { DEFAULT_SETTINGS, normalizeSettings } from './simulation.js';
 import { color, drawEnsemble, drawPlot, drawScene, drawSpectrum, makeLegend, spectrumEnergyDomain } from './plots.js';
 import { connectPotentialView } from './potential-view.js';
 import { connectEquations } from './equations.js';
+import { connectPreview, connectReplay } from './replay.js';
+import { connectTheory } from './theory.js';
+import { connectComparison } from './comparison.js';
 
 const byId = id => document.getElementById(id);
 const scene = byId('scene');
@@ -83,7 +86,7 @@ function fetchData(name) {
 
 function settingsFromForm() {
   const raw = Object.fromEntries(new FormData(form));
-  for (const key of ['incidentEnergy', 'initialVibration', 'seed', 'metalLevels']) raw[key] = Number(raw[key]);
+  for (const key of ['incidentEnergy', 'initialVibration', 'seed', 'metalLevels', 'couplingScale']) raw[key] = Number(raw[key]);
   return normalizeSettings(raw);
 }
 
@@ -152,14 +155,43 @@ function buildEventList() {
   if (focused && focusedIndex) list.querySelector('[data-event-index="' + focusedIndex + '"]')?.focus();
 }
 
-function jumpToEvent(index) {
+function jumpToEvent(index, guided = false) {
   if (!trajectory || !Number.isInteger(index) || !trajectory.events[index]) return;
+  if (!guided) stopGuide();
   pause();
   currentEvent = index;
   eventSelect.value = index;
   const event = trajectory.events[index];
   if (event.to !== undefined) orbital.value = event.to;
   setTime(event.time);
+}
+
+function summarizeAttempts(events) {
+  const groups = [];
+  let start = 0;
+  let group;
+  for (const [index, event] of events.entries()) {
+    if (event.kind === 'bounce') {
+      start = event.time;
+      group = null;
+      continue;
+    }
+    if (!group) {
+      group = { start, index, accepted: 0, frustrated: 0 };
+      groups.push(group);
+    }
+    group[event.kind === 'hop' ? 'accepted' : 'frustrated']++;
+  }
+  byId('clusters').hidden = events.length <= 5 || !groups.length;
+  byId('clusters').open = false;
+  byId('cluster-list').replaceChildren(...groups.map(group => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.textContent = 'From ' + group.start.toFixed(1) + ' fs · ' + group.accepted + ' accepted · ' + group.frustrated + ' frustrated';
+    button.onclick = () => jumpToEvent(group.index);
+    item.append(button);
+    return item;
+  }));
 }
 
 byId('event-list').addEventListener('click', event => {
@@ -174,8 +206,18 @@ function drawElectronic() {
   if (!frame) return;
   const index = orbital.value === '' ? null : Number(orbital.value);
   const event = trajectory.events[currentEvent];
-  spectrumSpace = drawSpectrum(spectrum, trajectory, frame, energyDomain, occupation, index, event);
-  byId('occupation-key').textContent = occupation === 'active' ? '● Active occupation' : '● Dot size shows quantum population';
+  spectrumSpace = drawSpectrum(spectrum, trajectory, frame, currentDomain(), occupation, index, event);
+  const filled = trajectory.metal.length / 2;
+  const holes = [];
+  const excited = [];
+  frame.active.forEach((flag, i) => {
+    if (i < filled && !flag) holes.push(i + 1);
+    if (i >= filled && flag) excited.push(i + 1);
+  });
+  byId('pairs').textContent = holes.length
+    ? 'Active holes ' + holes.join(', ') + ' · promoted electrons ' + excited.join(', ')
+    : 'Active configuration · ground filling';
+  byId('occupation-key').textContent = occupation === 'active' ? '● Occupied · ○ Hole' : '● Dot size shows quantum population';
   byId('spectrum-hop-key').hidden = event?.to === undefined;
   byId('hamiltonian-readout').textContent = 'Bare NO level ' + (frame.u1 - frame.u0).toFixed(2)
     + ' eV · coupling magnitude ' + Math.abs(frame.coupling).toFixed(2) + ' eV';
@@ -205,14 +247,23 @@ function setTrace() {
   makeLegend(byId('trace-legend'), series);
 }
 
-const drawPotential = connectPotentialView(() => ({ frame, trajectory }));
+const zoomDomain = [-0.32, 0.32];
+const currentDomain = () => byId('zoom').getAttribute('aria-pressed') === 'true' ? zoomDomain : energyDomain;
+byId('zoom').onclick = () => {
+  byId('zoom').setAttribute('aria-pressed', String(currentDomain() !== zoomDomain));
+  drawFrame();
+};
+
+function seek(time) {
+  pause();
+  unselectEvent();
+  setTime(time);
+}
+const drawReplay = connectReplay({ redraw: drawFrame, seek, jump: jumpToEvent });
+const drawPotential = connectPotentialView(() => ({ frame, trajectory, time: selectedTime }), seek);
 const drawEquations = connectEquations({
   getState: () => ({ frame, trajectory, energyDomain, time: selectedTime, eventIndex: currentEvent }),
-  seek: time => {
-    pause();
-    unselectEvent();
-    setTime(time);
-  },
+  seek,
   jump: jumpToEvent,
 });
 
@@ -227,7 +278,7 @@ function drawFrame() {
     xyz: frame.xyz.map((number, i) => number + blend * (next.xyz[i] - number)),
     gold: frame.gold.map((number, i) => number + blend * (next.gold[i] - number)),
   } : frame;
-  drawScene(scene, trajectory, displayed);
+  drawReplay(trajectory, frame, displayed, selectedTime, currentDomain(), trajectory.events[currentEvent]);
   drawElectronic();
   if (traceConfig) traceSpace = drawPlot(trace, { ...traceConfig, cursor: selectedTime });
   drawPotential();
@@ -263,18 +314,21 @@ const outcomeLabels = { scattered: 'Scattered', 'timed-out': 'Time limit reached
 
 function loadTrajectory(data, preferEncounter = true) {
   pause();
+  stopGuide();
+  byId('guide-start').disabled = false;
   trajectory = data;
   energyDomain = spectrumEnergyDomain(data);
   frame = null;
   previousEventsKey = '';
   currentEvent = null;
   acceptedEvents = data.events.filter(event => event.kind === 'hop');
-  setForm(data.settings);
+  setForm({ ...DEFAULT_SETTINGS, ...data.settings });
   timeline.max = data.summary.duration;
   timeline.disabled = false;
   for (const id of ['play', 'restart', 'step-back', 'step-forward', 'orbital-select']) byId(id).disabled = false;
   orbital.replaceChildren(option('', 'Mixed orbital'), ...data.metal.concat(0).map((_, i) => option(i, 'Level ' + (i + 1))));
   const events = data.events;
+  summarizeAttempts(events);
   eventSelect.replaceChildren(option('', 'Select an event'), ...events.map((event, i) => option(i, eventTime(event) + ' · ' + eventLabel(event))));
   eventSelect.disabled = events.length === 0;
   const track = byId('timeline-events');
@@ -303,6 +357,107 @@ function pause() {
   play.textContent = 'Play';
 }
 
+let guideTarget;
+let guideStops = [];
+
+function stopGuide() {
+  guideTarget = null;
+  byId('guide').hidden = true;
+  byId('guide-start').textContent = 'Start guided replay';
+}
+
+function arrive(stop) {
+  pause();
+  guideTarget = null;
+  const event = stop.event;
+  const attempt = event?.to !== undefined;
+  currentEvent = null;
+  eventSelect.value = '';
+  if (attempt) {
+    orbital.value = event.to;
+    const before = trajectory.frames[upperBound(trajectory.frames, stop.time) - 2];
+    setTime(before?.time ?? 0);
+  } else if (event) jumpToEvent(trajectory.events.indexOf(event), true);
+  else setTime(stop.time);
+  byId('guide').hidden = false;
+  byId('guide-start').textContent = 'Exit guide';
+  const last = stop === guideStops.at(-1);
+  let title = 'Incoming NO';
+  let prompt = 'Which motions carry energy at the start?';
+  let answer = 'Translation carries ' + frame.translation.toFixed(3) + ' eV and vibration carries ' + frame.vibration.toFixed(3) + ' eV.';
+  let equation = 'hamiltonian';
+  if (event?.kind === 'bounce') {
+    title = 'First turning point';
+    prompt = 'Which coordinate reverses direction here?';
+    answer = 'The center-of-mass height turns at ' + event.height.toFixed(3) + ' Å. The bond can continue stretching or contracting.';
+    if (frame.time !== event.time) answer += ' The preceding recorded sample is at ' + eventTime(frame) + '.';
+    equation = 'surface';
+  } else if (event) {
+    title = 'Proposed switch ' + (event.from + 1) + ' → ' + (event.to + 1);
+    prompt = 'Available along coupling ' + event.directionalKinetic.toFixed(4) + ' eV · gap ' + event.gap.toFixed(4) + ' eV. Can the switch occur?';
+    answer = event.kind === 'hop' ? 'Accepted. Nuclear kinetic energy changes by ' + event.deltaKinetic.toFixed(4) + ' eV at fixed geometry.'
+      : 'Frustrated. The kinetic energy in the coupling direction falls short of the gap.';
+    equation = 'hop';
+  } else if (last) {
+    const summary = trajectory.summary;
+    title = outcomeLabels[summary.result];
+    prompt = summary.attempts ? 'How many attempted switches changed the active surface?' : 'Can the vibration change without any surface hops?';
+    answer = (summary.attempts ? summary.accepted + ' of ' + summary.attempts + ' attempts succeeded. '
+      : 'Yes. The bond can exchange energy with translation, rotation and the lattice. No switches were proposed. ')
+      + (summary.finalVibration === null ? 'No outgoing vibrational assignment.' : 'Final v ≈ ' + summary.finalVibration + '.')
+      + (summary.attempts ? ' Inspect each attempt in Collision events.' : '');
+    equation = 'surface';
+  }
+  byId('guide-title').textContent = title + ' · ' + stop.time.toFixed(1) + ' fs';
+  byId('guide-prompt').textContent = prompt + (attempt ? ' The replay is paused at the preceding sample.' : '');
+  byId('guide-answer').textContent = answer;
+  byId('guide-answer').hidden = true;
+  byId('guide-reveal').hidden = false;
+  byId('guide-next').disabled = false;
+  byId('guide-equation').hidden = false;
+  byId('guide-reveal').onclick = () => {
+    if (attempt) {
+      jumpToEvent(trajectory.events.indexOf(event), true);
+      byId('guide-prompt').textContent = prompt;
+    }
+    byId('guide-answer').hidden = false;
+    byId('guide-reveal').hidden = true;
+  };
+  byId('guide-equation').onclick = () => {
+    if (attempt && !byId('guide-reveal').hidden) byId('guide-reveal').click();
+    document.querySelector('[data-equation="' + equation + '"]').click();
+  };
+  byId('guide-next').textContent = last ? 'Finish' : 'Continue';
+  byId('guide-next').onclick = () => {
+    if (last) return stopGuide();
+    guideTarget = guideStops[guideStops.indexOf(stop) + 1];
+    if (reducedMotion.matches) return arrive(guideTarget);
+    currentEvent = null;
+    eventSelect.value = '';
+    byId('guide-title').textContent = 'Playing to the next checkpoint';
+    byId('guide-prompt').textContent = 'Watch the bond and the mixed orbital energies as the molecule moves.';
+    byId('guide-answer').hidden = byId('guide-reveal').hidden = byId('guide-equation').hidden = true;
+    byId('guide-next').disabled = true;
+    lastTick = performance.now();
+    animation = requestAnimationFrame(tick);
+    play.textContent = 'Pause';
+  };
+}
+
+byId('guide-start').onclick = () => {
+  if (guideTarget || !byId('guide').hidden) {
+    pause();
+    stopGuide();
+    return;
+  }
+  const first = trajectory.events.find(e => e.to !== undefined);
+  const bounce = trajectory.events.find(e => e.kind === 'bounce');
+  const next = trajectory.events.find(e => e.kind === 'hop' && e !== first && e.time > (bounce?.time ?? 0));
+  const stops = [first, bounce, next].filter(Boolean).sort((a, b) => a.time - b.time);
+  guideStops = [{ time: 0 }, ...stops.map(event => ({ time: event.time, event })), { time: trajectory.summary.duration }];
+  arrive(guideStops[0]);
+};
+
 function tick(now) {
   if (now - lastTick < 32) {
     animation = requestAnimationFrame(tick);
@@ -311,12 +466,18 @@ function tick(now) {
   const speed = Number(byId('speed').value);
   const elapsed = Math.min(100, now - lastTick);
   lastTick = now;
-  setTime(selectedTime + elapsed * trajectory.summary.duration * speed / 8500);
+  const nextTime = selectedTime + elapsed * trajectory.summary.duration * speed / 8500;
+  if (guideTarget && nextTime >= guideTarget.time) {
+    arrive(guideTarget);
+    return;
+  }
+  setTime(nextTime);
   if (selectedTime < trajectory.summary.duration) animation = requestAnimationFrame(tick);
   else pause();
 }
 
 function unselectEvent() {
+  stopGuide();
   currentEvent = null;
   eventSelect.value = '';
 }
@@ -324,6 +485,7 @@ function unselectEvent() {
 play.addEventListener('click', () => {
   if (animation !== null) {
     pause();
+    stopGuide();
     return;
   }
   unselectEvent();
@@ -386,11 +548,14 @@ trace.addEventListener('pointerdown', event => {
 function showEnsemble(selected) {
   ensemble = selected;
   const counts = drawEnsemble(ensembleCanvas, ensemble);
-  const states = [...counts].sort((a, b) => a[0] - b[0]).map(([state, count]) => 'v ' + state + ': ' + count);
+  const resolved = [...counts.values()].reduce((a, b) => a + b, 0);
+  const states = [...counts].sort((a, b) => a[0] - b[0]).map(([state, count]) =>
+    'v ' + state + ' · ' + count + '/' + resolved + ' (' + (100 * count / resolved).toFixed(1) + '%)');
   const scattered = selected.filter(summary => summary.result === 'scattered').length;
   const pending = selected.filter(summary => summary.result === 'timed-out').length;
   const dissociated = selected.filter(summary => summary.result === 'dissociated').length;
-  const parts = [scattered + ' scattered'];
+  const parts = [scattered + ' scattered of ' + selected.length + ' completed'];
+  if (resolved < scattered) parts.push((scattered - resolved) + ' scattered without a vibrational assignment');
   if (pending) parts.push(pending + ' timed out');
   if (dissociated) parts.push(dissociated + ' dissociated');
   if (states.length) parts.push(states.join(', '));
@@ -431,6 +596,7 @@ function launch(settings, count = 0) {
     conditions.hidden = false;
   } else {
     pause();
+    stopGuide();
   }
   status.textContent = count ? 'Starting ' + count + ' trajectories…' : 'Starting trajectory…';
   workerCount = count;
@@ -500,15 +666,29 @@ byId('ensemble-run').addEventListener('click', () => {
   launch(settingsFromForm(), Number(byId('ensemble-count').value));
 });
 
+const saved = new Map();
+async function readExample(name) {
+  if (!saved.has(name)) {
+    const request = fetchData(name + '.json.gz?v=3').then(async response => {
+      const decoded = response.body.pipeThrough(new DecompressionStream('gzip'));
+      const data = await new Response(decoded).json();
+      if (![2, 3].includes(data.version)) throw new Error('Unsupported example version.');
+      return data;
+    }).catch(error => {
+      saved.delete(name);
+      throw error;
+    });
+    saved.set(name, request);
+  }
+  return saved.get(name);
+}
+
 async function loadExample(name) {
   stopWorker();
   const request = ++pendingExample;
   runStatus.textContent = 'Loading example…';
   try {
-    const response = await fetchData(name + '.json.gz?v=2');
-    const decoded = response.body.pipeThrough(new DecompressionStream('gzip'));
-    const data = await new Response(decoded).json();
-    if (data.version !== 2) throw new Error('The saved example needs equation data.');
+    const data = await readExample(name);
     if (request !== pendingExample) return;
     loadTrajectory(data);
     runStatus.textContent = '';
@@ -569,6 +749,20 @@ const observer = new ResizeObserver(entries => {
   else if (changed.has(byId('equation-spectrum'))) drawEquations();
 });
 for (const canvas of document.querySelectorAll('canvas')) observer.observe(canvas);
+connectTheory({ loadExample: readExample, pause: () => {
+  pause();
+  if (guideTarget) stopGuide();
+}, inspect: (data, guided = false) => {
+  pendingExample++;
+  stopWorker();
+  example.value = data.settings.orientation === 'parallel' ? 'direct' : 'multibounce';
+  loadTrajectory(data);
+  if (guided) return byId('guide-start').click();
+  jumpToEvent(data.events.findIndex(e => e.to !== undefined));
+  byId('inspect-hop').click();
+} });
+connectComparison(readExample);
+connectPreview(readExample);
 setForm(DEFAULT_SETTINGS);
 setTrace();
 loadExample(example.value);

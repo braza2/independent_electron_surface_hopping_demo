@@ -5,6 +5,17 @@ export const color = {
 
 const chartFont = '12px system-ui, sans-serif';
 
+export { prepare, line, circle, text, sphere, chartSpace, axes };
+
+export function arrow(ctx, x, y, endX, endY, stroke, weight = 2) {
+  const angle = Math.atan2(endY - y, endX - x);
+  const tip = Math.min(7, Math.hypot(endY - y, endX - x) * 0.6);
+  line(ctx, x, y, endX, endY, stroke, weight);
+  for (const a of [angle - 0.5, angle + 0.5]) {
+    line(ctx, endX, endY, endX - tip * Math.cos(a), endY - tip * Math.sin(a), stroke, weight);
+  }
+}
+
 function prepare(canvas) {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -53,7 +64,7 @@ function sphere(ctx, x, y, radius, palette) {
   circle(ctx, x, y, radius, gradient);
 }
 
-export function drawScene(canvas, trajectory, frame) {
+export function drawScene(canvas, trajectory, frame, options = {}) {
   const { ctx, width, height } = prepare(canvas);
   const bg = ctx.createRadialGradient(width * 0.52, height * 0.57, 0, width * 0.52, height * 0.56, width * 0.65);
   bg.addColorStop(0, '#243651');
@@ -65,32 +76,50 @@ export function drawScene(canvas, trajectory, frame) {
     return;
   }
   const baseline = height - 52;
-  const scale = Math.min((baseline - 16) / 12, width / 26);
+  const az = options.azimuth * Math.PI / 180;
+  const el = options.elevation * Math.PI / 180;
+  const scale = options.rotate ? Math.min(width / 30, (height - 20) / 28) : Math.min((baseline - 16) / 12, width / 26);
   const originX = width * 0.51;
   const anchor = [trajectory.frames[0].xyz[0], trajectory.frames[0].xyz[1]];
-  const atomPosition = (x, y, z) => [originX + (x - anchor[0] - 0.43 * (y - anchor[1])) * scale,
-    baseline - (z - 0.20 * (y - anchor[1])) * scale];
-  for (let z = 0; z <= 10; z += 2) {
+  const project = (x, y, z) => {
+    if (!options.rotate) return [(x - 0.43 * y) * scale, -(z - 0.2 * y) * scale, y];
+    const depth = x * Math.sin(az) + y * Math.cos(az);
+    return [(x * Math.cos(az) - y * Math.sin(az)) * scale, (depth * Math.sin(el) - z * Math.cos(el)) * scale,
+      depth * Math.cos(el) + z * Math.sin(el)];
+  };
+  const atomPosition = (x, y, z) => {
+    const [dx, dy, depth] = project(x - anchor[0], y - anchor[1], z);
+    return [originX + dx, (options.rotate ? height / 2 : baseline) + dy, depth];
+  };
+  for (let z = 0; !options.rotate && z <= 10; z += 2) {
     const py = baseline - z * scale;
     line(ctx, 37, py, width - 18, py, z === 0 ? '#7584986e' : '#8298b832');
     text(ctx, String(z), 29, py + 4, '#aabad0', 'right');
   }
-  text(ctx, 'Å', 24, 16, '#aabad0', 'center');
+  if (!options.rotate) text(ctx, 'Å', 24, 16, '#aabad0', 'center');
 
+  const mag = options.magnify ?? 1;
   const gold = trajectory.gold.map(([x, y, z], i) => [
-    x + frame.gold[3 * i], y + frame.gold[3 * i + 1], z + frame.gold[3 * i + 2], z,
+    ...atomPosition(x + mag * frame.gold[3 * i], y + mag * frame.gold[3 * i + 1], z + mag * frame.gold[3 * i + 2]), z,
   ]);
-  gold.sort((a, b) => a[3] - b[3] || a[1] - b[1]);
-  for (const [x, y, z, layer] of gold) {
-    const [px, py] = atomPosition(x, y, z);
+  gold.sort((a, b) => options.rotate ? a[2] - b[2] : a[3] - b[3] || a[2] - b[2]);
+  for (const [px, py, , layer] of gold) {
     if (px < 31 || px > width + 10) continue;
     const palette = layer < -1 ? ['#d4ab67', '#a7763b', '#57442f'] : ['#ffe2a2', '#d2a35d', '#745837'];
     const radius = Math.max(4.5, Math.min(12, scale * 0.49));
     sphere(ctx, px, py, radius, palette);
   }
-  const nitrogen = atomPosition(...frame.xyz.slice(0, 3));
-  const oxygen = atomPosition(...frame.xyz.slice(3, 6));
+  const nitrogen = atomPosition(...frame.xyz.slice(0, 3)).slice(0, 2);
+  const oxygen = atomPosition(...frame.xyz.slice(3, 6)).slice(0, 2);
   const radius = Math.max(9, Math.min(15, scale * 0.57));
+  if (options.halo) {
+    const x = (nitrogen[0] + oxygen[0]) / 2;
+    const y = (nitrogen[1] + oxygen[1]) / 2;
+    const halo = ctx.createRadialGradient(x, y, 0, x, y, radius * 4);
+    halo.addColorStop(0, 'rgba(86,242,219,' + Math.sqrt(Math.min(1, frame.charge)) + ')');
+    halo.addColorStop(1, 'rgba(86,242,219,0)');
+    circle(ctx, x, y, radius * 4, halo);
+  }
   line(ctx, ...nitrogen, ...oxygen, '#dae5f0', Math.max(3, radius * 0.37));
   sphere(ctx, ...nitrogen, radius, ['#c5e1ff', '#6faaf1', '#32649c']);
   sphere(ctx, ...oxygen, radius * 0.95, ['#ffccbd', '#e88579', '#9c4a4b']);
@@ -102,6 +131,24 @@ export function drawScene(canvas, trajectory, frame) {
   };
   labelAtom('N', nitrogen, oxygen);
   labelAtom('O', oxygen, nitrogen);
+  if (options.forces && frame.forces) {
+    for (const [i, atom] of [nitrogen, oxygen].entries()) {
+      const [dx, dy] = project(...frame.forces.slice(i * 3, i * 3 + 3));
+      arrow(ctx, ...atom, atom[0] + dx * 8 / scale, atom[1] + dy * 8 / scale, '#93ffcb', 2.5);
+    }
+  }
+  if (options.theta) {
+    const angle = frame.theta;
+    const x = width - 63;
+    const y = 55;
+    circle(ctx, x, y, 45, '#112036e0');
+    line(ctx, x, y, x, y - 36, '#aabad0');
+    arrow(ctx, x, y, x + 34 * Math.sin(angle), y - 34 * Math.cos(angle), '#ffcc75');
+    ctx.beginPath();
+    ctx.arc(x, y, 18, -Math.PI / 2, angle - Math.PI / 2);
+    ctx.stroke();
+    text(ctx, 'θ ' + (angle * 180 / Math.PI).toFixed(1) + '°', x, y + 15, 'white', 'center');
+  }
 }
 
 export function spectrumEnergyDomain(trajectory) {
@@ -139,9 +186,17 @@ export function drawSpectrum(canvas, trajectory, frame, energyDomain, mode, sele
   }
   text(ctx, 'eV', 9, 14, color.muted);
   text(ctx, 'Fermi level', left + 5, position(0) - 5, color.muted);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(left, 17, right - left, height - 27);
+  ctx.clip();
   for (const e of trajectory.metal) line(ctx, left + 6, position(e), middle - 20, position(e), '#8b9caf9e');
   line(ctx, left + 7, position(bare), middle - 11, position(bare), '#ae671f', 2.8);
-  text(ctx, 'NO', middle - 16, Math.max(25, position(bare) - 4), '#a05c1d', 'right');
+  if (bare >= yMin && bare <= yMax) text(ctx, 'NO', middle - 16, Math.max(25, position(bare) - 4), '#a05c1d', 'right');
+  if (mode === 'affinity') {
+    ctx.strokeStyle = color.blue;
+    ctx.strokeRect(left + 3, position(bare) - 6, middle - left - 10, 12);
+  }
 
   for (let i = 0; i < frame.levels.length; i++) {
     const y = levelPositions[i];
@@ -152,7 +207,14 @@ export function drawSpectrum(canvas, trajectory, frame, energyDomain, mode, sele
     if (character > 0.004) {
       line(ctx, start, y, start + (end - start) * Math.min(1, Math.sqrt(character)), y, '#aa631d', 1.15 + 2.8 * character);
     }
-    if (mode === 'active' && frame.active[i]) circle(ctx, end + 7, y, 2.2, color.blue);
+    if (mode === 'active') {
+      const groundFilled = i < trajectory.metal.length / 2;
+      if (frame.active[i]) circle(ctx, end + 7, y, groundFilled ? 2.2 : 3.4, groundFilled ? color.blue : color.teal);
+      else if (groundFilled) {
+        circle(ctx, end + 7, y, 3.3, color.blue);
+        circle(ctx, end + 7, y, 1.9, '#fff');
+      }
+    }
     if (mode === 'population' && frame.population[i] > 0.005) {
       circle(ctx, end + 7, y, 1 + 2.2 * Math.sqrt(Math.min(1, frame.population[i])), color.teal);
     }
@@ -171,6 +233,7 @@ export function drawSpectrum(canvas, trajectory, frame, energyDomain, mode, sele
     ctx.lineWidth = 1.25;
     ctx.strokeRect(middle + 6, y - 5, right - middle - 5, 10);
   }
+  ctx.restore();
   return { middle, levels: levelPositions };
 }
 
@@ -234,7 +297,7 @@ function drawSeries(ctx, x, y, item) {
   if (item.points.length > 1 && item.line !== false) {
     ctx.strokeStyle = item.color;
     ctx.lineWidth = item.dashed ? 1.7 : 2;
-    ctx.setLineDash(item.dashed ? [5, 4] : []);
+    ctx.setLineDash(item.pattern ?? (item.dashed ? [5, 4] : []));
     ctx.beginPath();
     item.points.forEach(([a, b], i) => {
       if (i === 0) ctx.moveTo(x(a), y(b));
@@ -289,7 +352,7 @@ function gapColor(value) {
   return 'rgb(' + values.join(',') + ')';
 }
 
-export function drawGapMap(canvas, map, trajectory, frame) {
+export function drawGapMap(canvas, map, trajectory, frame, forces) {
   const space = chartSpace(canvas, map.xDomain, map.yDomain);
   const { ctx, left, right, top, bottom, x, y } = space;
   for (let i = 0; i < map.width - 1; i++) {
@@ -307,9 +370,41 @@ export function drawGapMap(canvas, map, trajectory, frame) {
   ctx.rect(left, top, right - left, bottom - top);
   ctx.clip();
   for (const [a, b] of map.crossings) line(ctx, x(a[0]), y(a[1]), x(b[0]), y(b[1]), '#222e3d', 1.65);
-  if (trajectory) {
-    drawSeries(ctx, x, y, { color: '#ffffff', points: trajectory, dashed: true });
-    if (frame) circle(ctx, x(frame.bond), y(frame.height), 4, '#202d42');
+  if (forces) {
+    for (let i = 3; i < map.width - 1; i += 5) {
+      for (let j = 3; j < map.height - 1; j += 6) {
+        const px = x(map.xDomain[0] + i * map.dx);
+        const py = y(map.yDomain[0] + j * map.dy);
+        const dr = (map.values[i - 1][j] - map.values[i + 1][j]) / (2 * map.dx);
+        const dz = (map.values[i][j - 1] - map.values[i][j + 1]) / (2 * map.dy);
+        if (Math.hypot(dr, dz) < 1e-5) continue;
+        const u = x(dr) - x(0);
+        const v = y(dz) - y(0);
+        const length = Math.hypot(u, v);
+        arrow(ctx, px, py, px + 12 * u / length, py + 12 * v / length, '#253c51b0', 1.3);
+      }
+    }
+  }
+  if (trajectory && frame) {
+    const past = trajectory.filter(p => p.time <= frame.time);
+    for (let i = 1; i < past.length; i++) {
+      const a = past[i - 1];
+      const b = past[i];
+      ctx.globalAlpha = .15 + .85 * Math.exp((b.time - frame.time) / 90);
+      line(ctx, x(a.bond), y(a.height), x(b.bond), y(b.height), '#193550', 2);
+    }
+    ctx.globalAlpha = 1;
+    for (const point of past) {
+      const px = x(point.bond);
+      const py = y(point.height);
+      if (point.kind === 'hop') circle(ctx, px, py, 3.5, color.teal);
+      if (point.kind === 'frustrated') {
+        line(ctx, px - 3, py - 3, px + 3, py + 3, color.dark, 1.5);
+        line(ctx, px + 3, py - 3, px - 3, py + 3, color.dark, 1.5);
+      }
+    }
+    circle(ctx, x(frame.bond), y(frame.height), 6, '#fff');
+    circle(ctx, x(frame.bond), y(frame.height), 4, '#202d42');
   }
   ctx.restore();
   return space;

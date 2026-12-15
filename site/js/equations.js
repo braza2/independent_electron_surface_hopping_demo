@@ -2,6 +2,7 @@ import { diagonalize, makeBath, makeSpectrum } from './electronic.js';
 import { HBAR } from './potential.js';
 import { drawSpectrum } from './plots.js';
 import { MD_STEP_FS } from './simulation.js';
+import { connectMatrix } from './matrix.js';
 
 const byId = id => document.getElementById(id);
 const replace = (id, value) => { byId(id).textContent = value; };
@@ -32,6 +33,8 @@ export function connectEquations({ getState, seek, jump }) {
   const phaseControl = byId('equation-phase');
   const eventControl = byId('equation-event');
   const hamiltonianCanvas = byId('equation-spectrum');
+  const matrix = byId('matrix-lab');
+  const drawMatrix = connectMatrix(draw);
   let mode = 'hamiltonian';
   let loadedTrajectory;
   let bath;
@@ -63,6 +66,12 @@ export function connectEquations({ getState, seek, jump }) {
   }
 
   function renderHamiltonian(trajectory, frame, energyDomain) {
+    const grid = matrix.open && Number(byId('matrix-grid').value) || trajectory.settings.metalLevels;
+    if (bath.energies.length !== grid) {
+      bath = makeBath(grid);
+      spectrum = makeSpectrum(bath);
+      lastFrame = null;
+    }
     const scale = couplingControl.valueAsNumber / 100;
     const affinity = frame.u1 - frame.u0;
     const strength = scale * frame.coupling;
@@ -81,7 +90,8 @@ export function connectEquations({ getState, seek, jump }) {
         replace('eq-h-kk-' + label, fixed(bath.energies[index], 4));
       }
     }
-    drawSpectrum(hamiltonianCanvas, trajectory, calculatedSpectrum, energyDomain, 'character', null);
+    const selected = matrix.open ? drawMatrix(bath, spectrum, calculatedSpectrum, strength) : null;
+    drawSpectrum(hamiltonianCanvas, { metal: bath.energies }, calculatedSpectrum, energyDomain, 'character', selected);
     hamiltonianCanvas.setAttribute('aria-label', 'Bare and adiabatic orbital energies at ' + fixed(frame.time, 1)
       + ' femtoseconds with coupling at ' + fixed(100 * scale, 0) + ' percent');
   }
@@ -207,6 +217,12 @@ export function connectEquations({ getState, seek, jump }) {
 
   function selectPanel(name) {
     mode = name;
+    matrix.hidden = mode !== 'hamiltonian';
+    if (matrix.hidden && loadedTrajectory && bath.energies.length !== loadedTrajectory.settings.metalLevels) {
+      bath = makeBath(loadedTrajectory.settings.metalLevels);
+      spectrum = makeSpectrum(bath);
+      lastFrame = null;
+    }
     for (const button of buttons) {
       const selected = button.dataset.equation === mode;
       button.setAttribute('aria-pressed', String(selected));

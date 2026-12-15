@@ -4,6 +4,10 @@ An interactive, browser-only introduction to independent-electron surface hoppin
 
 [Open the tutorial on GitHub Pages](https://braza2.github.io/independent_electron_surface_hopping_demo/).
 
+Start with [six interactive theory lessons](https://braza2.github.io/independent_electron_surface_hopping_demo/#theory). Build an orbital, vary the relative phase of two energy components, and drive a two-level system through an avoided crossing. In the guided collision, predict whether the nuclei can supply the energy for a proposed hop.
+
+The replay links the molecular view, orbital history, energy budget and five potential maps. Compare matched encounters in physical time or align their first bounces. The first-attempt exercise uses two different incoming conditions to illustrate the energy test.
+
 The equation explorer follows the current replay frame. Inspect the Hamiltonian and change its coupling at fixed geometry, compare the active surface and force before and after a hop, or step through the electronic phase factor. The hop inspector exposes the recorded overlap ratio, probability draw, and the directional kinetic energy test.
 
 ## Run locally
@@ -19,7 +23,7 @@ pixi run check
 pixi run examples
 ```
 
-The check verifies the energies and gradients against a historical Fortran PES reference and tests the eigensolver, momentum adjustment, and trajectory output. The examples task regenerates the curated replays. The stored benchmark data came from the published source workbook for Figure 3 and Supplementary Figure 8. Provenance is included in [benchmarks.json](site/data/benchmarks.json).
+The check verifies energies and gradients against a historical Fortran PES reference. It also checks two-level propagation, projected spectral weight, the eigensolver, momentum adjustment and energy accounting. The examples task regenerates the version 3 replays, including force vectors and exact bounce samples. The stored benchmark data came from the published source workbook for Figure 3 and Supplementary Figure 8. Provenance is included in [benchmarks.json](site/data/benchmarks.json).
 
 ## GitHub Pages
 

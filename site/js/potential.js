@@ -146,7 +146,7 @@ export function makePotentialWorkspace(size) {
   };
 }
 
-export function evaluatePotential(x, box, bonds, work) {
+export function evaluatePotential(x, box, bonds, work, couplingScale = 1) {
   const { neutralGradient: g0, affinityGradient: ga, couplingGradient: gv, terms } = work;
   g0.fill(0);
   ga.fill(0);
@@ -227,7 +227,10 @@ export function evaluatePotential(x, box, bonds, work) {
   work.neutral = goldNitrogen + goldOxygen + neutralBond + lattice;
   work.affinity = goldIonNitrogen + ionBond + image + ION_OFFSET - goldNitrogen - neutralBond;
   work.ion = work.neutral + work.affinity;
-  work.coupling = strength;
+  work.coupling = couplingScale * strength;
+  if (couplingScale !== 1) {
+    for (let i = 0; i < gv.length; i++) gv[i] *= couplingScale;
+  }
   work.bond = bond;
   work.height = height;
   return work;

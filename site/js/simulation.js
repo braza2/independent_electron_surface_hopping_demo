@@ -15,7 +15,7 @@ const totalMass = MASS[0] + MASS[1];
 const reducedMass = MASS[0] * MASS[1] / totalMass;
 export const DEFAULT_SETTINGS = {
   incidentEnergy: 1.08, initialVibration: 3, orientation: 'parallel',
-  seed: 1, metalLevels: 40, lattice: 'moving', dynamics: 'iesh',
+  seed: 1, metalLevels: 40, lattice: 'moving', dynamics: 'iesh', couplingScale: 1,
 };
 
 const slab = makeSlab();
@@ -24,6 +24,9 @@ const orientationNames = ['n-down', 'o-down', 'parallel', 'random'];
 
 export function normalizeSettings(input = {}) {
   const settings = { ...DEFAULT_SETTINGS, ...input };
+  if (!Number.isFinite(settings.couplingScale) || settings.couplingScale < 0 || settings.couplingScale > 1) {
+    throw new RangeError('Coupling scale must be between zero and one.');
+  }
   if (!Number.isFinite(settings.incidentEnergy) || settings.incidentEnergy < 0.05 || settings.incidentEnergy > 1.2) {
     throw new RangeError('Incident energy must be between 0.05 and 1.20 eV.');
   }
@@ -177,6 +180,8 @@ function frameObservables(x, v, force, pot, spectrum, electronic, bath, gold, mo
     populationSum: round(population.reduce((sum, value) => sum + value, 0), 7),
     u0: round(pot.neutral), u1: round(pot.ion), coupling: round(pot.coupling),
     terms: Array.from(pot.terms, value => round(value)),
+    forces: Array.from(force.subarray(0, 6), value => round(value)),
+    interaction: round(pot.terms[0] + pot.terms[1] + groundEnergy - bath.reference, 7),
     levels: Array.from(spectrum.energies, value => round(value, 4)),
     character: Array.from(spectrum.molecule, value => round(value ** 2, 4)),
     active: Array.from(active), population: Array.from(population, value => round(value, 4)),
@@ -190,6 +195,7 @@ export function runTrajectory(input, options = {}) {
   const sampleEvery = options.sampleEvery ?? 30;
   const record = options.record ?? true;
   const bath = makeBath(settings.metalLevels);
+  bath.reference = bath.energies.slice(0, bath.electrons).reduce((sum, e) => sum + e, 0);
   const spectrum = makeSpectrum(bath);
   const electronic = makeElectronicState(bath);
   const random = randomSource(settings.seed);
@@ -214,7 +220,7 @@ export function runTrajectory(input, options = {}) {
   const direction = new Float64Array(x.length);
   const gold = record ? visibleSlab() : [];
   const latticeBonds = settings.lattice === 'moving' ? bonds : [];
-  evaluatePotential(x, slab.box, latticeBonds, pot);
+  evaluatePotential(x, slab.box, latticeBonds, pot, settings.couplingScale);
   diagonalize(pot.affinity, pot.coupling, bath, spectrum);
   initializeWavefunction(electronic, spectrum, bath);
   projectWavefunction(electronic, spectrum, bath);
@@ -279,7 +285,7 @@ export function runTrajectory(input, options = {}) {
       velocity[k] += 0.5 * dt * inverseMass[k] * force[k];
       x[k] += dt * velocity[k];
     }
-    evaluatePotential(x, slab.box, latticeBonds, pot);
+    evaluatePotential(x, slab.box, latticeBonds, pot, settings.couplingScale);
     if (!Number.isFinite(pot.neutral) || !Number.isFinite(pot.affinity) || pot.bond < 0.45 || pot.height < -0.5) {
       throw new Error('The trajectory left the supported numerical range.');
     }
@@ -292,7 +298,8 @@ export function runTrajectory(input, options = {}) {
     const oldZVelocity = zVelocity;
     zVelocity = NITROGEN_FRACTION * velocity[2] + (1 - NITROGEN_FRACTION) * velocity[5];
     if (pot.height > bouncedAt + 0.3) bounceArmed = true;
-    if (oldZVelocity < 0 && zVelocity >= 0 && pot.height < 5 && bounceArmed) {
+    const atBounce = oldZVelocity < 0 && zVelocity >= 0 && pot.height < 5 && bounceArmed;
+    if (atBounce) {
       bounceArmed = false;
       bouncedAt = pot.height;
       bounces++;
@@ -300,7 +307,7 @@ export function runTrajectory(input, options = {}) {
     }
     const escaped = pot.height > exitHeight && zVelocity > 0;
     const dissociated = pot.bond >= 4;
-    if ((step + 1) % sampleEvery === 0 || escaped || dissociated || step + 1 === maxSteps) {
+    if ((record && atBounce) || (step + 1) % sampleEvery === 0 || escaped || dissociated || step + 1 === maxSteps) {
       last = frameObservables(x, velocity, force, pot, spectrum, electronic, bath, gold, settings.dynamics, (step + 1) * dt, initialTotal);
       maxDrift = Math.max(maxDrift, Math.abs(last.drift));
       if (record) frames.push(last);
@@ -311,7 +318,7 @@ export function runTrajectory(input, options = {}) {
     }
   }
   return {
-    version: 2,
+    version: 3, sampleInterval: round(sampleEvery * dt), reference: bath.reference,
     settings,
     metal: Array.from(bath.energies, value => round(value, 5)),
     gold: gold.map(({ x, y, z }) => [round(x, 4), round(y, 4), round(z, 4)]),
